@@ -20,6 +20,14 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
+    .auth-required > header, .auth-required > main,
+    .auth-required > div:not(#accountModal):not(#toastContainer) { display: none !important; }
+    #accountModal { z-index: 90; }
+    #toastContainer { z-index: 100; }
+    .language-button { display: inline-flex; align-items: center; gap: .3rem; padding: .45rem .55rem; border-radius: .65rem; border: 1px solid #cbd5e1; background: #fff; font-size: 1.35rem; line-height: 1.25; }
+    .language-button.language-active { background: #eff6ff; border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; }
+    .language-button:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #f8fafc;
@@ -38,10 +46,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="auth-required min-h-screen flex flex-col">
   <!-- Top Header -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
           <i data-lucide="wallet" class="w-5 h-5"></i>
@@ -55,6 +63,16 @@
         </div>
       </div>
 
+      <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
+<div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+<button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button">🇻🇳 <span class="text-xs">VI</span></button>
+<button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button">🇬🇧 <span class="text-xs">EN</span></button>
+</div>
+<button id="btnOpenAccount" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100" aria-haspopup="dialog">Đăng nhập / Đăng ký</button>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
       <div class="flex items-center gap-2 shrink-0">
         <button id="btnQuickLock" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition" title="Khóa màn hình ngay">
           <i data-lucide="lock" class="w-4 h-4"></i>
@@ -66,18 +84,13 @@
         </button>
         <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
           <i data-lucide="download" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Xuất Excel (CSV)</span>
+          <span class="hidden md:inline">Xuất Excel (.xlsx)</span>
         </button>
         <button id="btnAddDebt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
           <span>Thêm khoản nợ</span>
         </button>
       </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
-      <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
-      <button id="btnOpenAccount" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100" aria-haspopup="dialog">Đăng nhập / Đăng ký</button>
     </div>
 
     <!-- Navigation Tabs -->
@@ -441,7 +454,7 @@
           <div class="flex flex-wrap gap-3 pt-2">
             <button id="btnExportCsv2" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition">
               <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-              <span>Xuất sổ công nợ (.CSV)</span>
+              <span>Xuất sổ công nợ (.xlsx)</span>
             </button>
             <button id="btnBackupJson" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
               <i data-lucide="download" class="w-4 h-4"></i>
@@ -877,14 +890,18 @@
   <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+  <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><span class="text-2xl font-bold text-blue-700" data-no-translate>SoNo365</span><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+<button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button">🇻🇳 <span class="text-xs">VI</span></button>
+<button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button">🇬🇧 <span class="text-xs">EN</span></button>
+</div></div>
       <div class="flex items-start justify-between gap-3 mb-3">
-        <div><h2 id="accountModalTitle" class="text-xl font-bold text-slate-900">Tài khoản SoNo365</h2>
-        <p class="mt-1 text-sm text-slate-600">Đăng nhập hoặc tạo tài khoản bằng email.</p></div>
-        <button id="btnCloseAccount" type="button" aria-label="Đóng cửa sổ tài khoản" class="px-3 py-1 rounded-lg text-2xl hover:bg-slate-100">×</button>
+        <div><h2 id="accountModalTitle" class="text-xl font-bold text-slate-900">Đăng nhập / Đăng ký</h2>
+        <p class="mt-1 text-sm text-slate-600">Đăng nhập hoặc đăng ký để vào SoNo365.</p></div>
+        <button id="btnCloseAccount" type="button" hidden aria-label="Đóng cửa sổ tài khoản" class="px-3 py-1 rounded-lg text-2xl hover:bg-slate-100">×</button>
       </div>
-      <p id="accountNotice" class="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900" role="status">Hệ thống tài khoản chưa được kích hoạt. Bạn vẫn có thể dùng sổ công nợ và sao lưu trên thiết bị này.</p>
+      <p id="accountNotice" class="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900" role="status">Hệ thống tài khoản đang chờ kích hoạt. Bạn có thể đăng nhập hoặc đăng ký sau khi quản trị viên hoàn tất thiết lập.</p>
         <div id="sbAuthBox" class="grid grid-cols-1 gap-3 items-end pt-1">
           <div>
             <label for="sbEmailInput" class="block text-xs font-medium text-slate-700 mb-1">Email tài khoản</label>
@@ -901,10 +918,12 @@
         </div>
 
       <p id="accountMessage" class="mt-3 text-sm text-slate-700" role="status" aria-live="polite"></p>
-      <button id="btnAccountLocal" type="button" class="mt-4 w-full py-2 text-sm text-slate-600 underline">Tiếp tục dùng trên thiết bị này</button>
+      <button id="btnAccountLocal" type="button" hidden class="mt-4 w-full py-2 text-sm text-slate-600 underline">Tiếp tục dùng trên thiết bị này</button>
     </div>
   </div>
 
+  <script src="./i18n.js"></script>
+  <script src="./export-xlsx.js"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -912,7 +931,8 @@
       SUPABASE_ANON_KEY: '',
       GOOGLE_CLIENT_ID: '' // Dán Google OAuth Client ID của bạn tại đây (VD: '123456-abc.apps.googleusercontent.com')
     };
-    const STORAGE_KEY = 'sono365_v1';
+    let STORAGE_KEY = 'sono365_v1';
+    let activeAccountId = null;
     const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
 
     const DEFAULT_DEBTS = [
@@ -1134,7 +1154,7 @@
             updateSecurityUI();
             return;
           }
-          if (Array.isArray(parsed.debts) && parsed.debts.length > 0) {
+          if (Array.isArray(parsed.debts)) {
             state.debts = parsed.debts;
             state.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : syncContactsFromDebts(parsed.debts);
             if (parsed.shopName) state.shopName = parsed.shopName;
@@ -1143,7 +1163,7 @@
           }
         }
       } catch (e) { /* ignore storage errors */ }
-      state.debts = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+      state.debts = activeAccountId ? [] : JSON.parse(JSON.stringify(DEFAULT_DEBTS));
       state.contacts = syncContactsFromDebts(state.debts);
       updateSecurityUI();
     }
@@ -1172,7 +1192,7 @@
 
     function fmtVND(num) {
       const val = Math.round(Number(num) || 0);
-      return val.toLocaleString('vi-VN') + ' ₫';
+      return val.toLocaleString(window.SoNoI18n?.language === 'en' ? 'en-GB' : 'vi-VN') + ' ₫';
     }
 
     function getRemaining(d) {
@@ -1293,6 +1313,8 @@
       if (tabName === 'planner') renderPlanner();
     }
 
+    window.addEventListener('sono-language-change', () => { if (activeAccountId) switchTab(state.activeTab); });
+
     function renderDashboard() {
       let totalRec = 0, countRec = 0;
       let totalPay = 0, countPay = 0;
@@ -1356,7 +1378,7 @@
             <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="font-semibold text-slate-900 text-sm">${d.partyName}</span>
+                  <span data-no-translate class="font-semibold text-slate-900 text-sm">${d.partyName}</span>
                   ${typeTag}
                   ${statusBadge(st, d.dueDate)}
                 </div>
@@ -1385,8 +1407,8 @@
         data: {
           labels,
           datasets: [
-            { label: 'Còn lại (Triệu ₫)', data: remData, backgroundColor: '#2563eb', borderRadius: 6 },
-            { label: 'Đã thu/trả (Triệu ₫)', data: paidData, backgroundColor: '#10b981', borderRadius: 6 }
+            { label: window.SoNoI18n.t('Còn lại (Triệu ₫)'), data: remData, backgroundColor: '#2563eb', borderRadius: 6 },
+            { label: window.SoNoI18n.t('Đã thu/trả (Triệu ₫)'), data: paidData, backgroundColor: '#10b981', borderRadius: 6 }
           ]
         },
         options: {
@@ -1401,7 +1423,7 @@
       chartStatus = new Chart(document.getElementById('chartStatus'), {
         type: 'doughnut',
         data: {
-          labels: ['Quá hạn', 'Sắp đến hạn', 'Đang theo dõi', 'Đã tất toán'],
+          labels: ['Quá hạn', 'Sắp đến hạn', 'Đang theo dõi', 'Đã tất toán'].map(window.SoNoI18n.t),
           datasets: [{
             data: [
               Math.round(statusTotals.overdue / 1000000),
@@ -1633,9 +1655,9 @@
         data: {
           labels,
           datasets: [
-            { label: 'Chỉ trả tối thiểu (Triệu ₫)', data: minSim.series, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.25, pointRadius: 0 },
-            { label: 'Snowball (Triệu ₫)', data: snowSim.series, borderColor: '#059669', tension: 0.25, pointRadius: 0 },
-            { label: 'Avalanche (Triệu ₫)', data: avalSim.series, borderColor: '#2563eb', tension: 0.25, pointRadius: 0 }
+            { label: window.SoNoI18n.t('Chỉ trả tối thiểu (Triệu ₫)'), data: minSim.series, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.25, pointRadius: 0 },
+            { label: window.SoNoI18n.t('Snowball (Triệu ₫)'), data: snowSim.series, borderColor: '#059669', tension: 0.25, pointRadius: 0 },
+            { label: window.SoNoI18n.t('Avalanche (Triệu ₫)'), data: avalSim.series, borderColor: '#2563eb', tension: 0.25, pointRadius: 0 }
           ]
         },
         options: {
@@ -1688,7 +1710,7 @@
       document.getElementById('pProofPreviewWrap').classList.add('hidden');
       document.getElementById('pProofClear').classList.add('hidden');
       document.getElementById('payDebtSummary').innerHTML = `
-        <div class="font-semibold text-slate-900">${d.partyName}</div>
+        <div data-no-translate class="font-semibold text-slate-900">${d.partyName}</div>
         <div class="text-xs text-slate-600 mt-1">Số dư còn lại: <strong class="text-slate-900">${fmtVND(rem)}</strong></div>
       `;
       openModal('modalPay');
@@ -1721,7 +1743,7 @@
         </div>
         <div>
           <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Ghi chú &amp; Bằng chứng ghi nợ</div>
-          <p class="text-slate-700">${d.note || 'Không có'}</p>
+          <p data-no-translate class="text-slate-700">${d.note || 'Không có'}</p>
           ${d.proofImage ? `<button data-action="view-proof" data-debt-id="${d.id}" type="button" class="mt-2 inline-flex flex-col items-start gap-1 text-xs font-medium text-blue-600 hover:underline"><img src="${d.proofImage}" alt="Bằng chứng ghi nợ" class="max-h-40 rounded-xl border border-slate-200 object-contain" /><span>Bấm để phóng to ảnh bằng chứng</span></button>` : ''}
         </div>
         <div>
@@ -1732,33 +1754,21 @@
       openModal('modalDetail');
     }
 
-    function exportCSV() {
-      const headers = ['ID', 'Loai', 'DoiTac', 'SDT', 'Nhom', 'NoGoc', 'DaThanhToan', 'ConLai', 'LaiSuat', 'HanThanhToan', 'TrangThai', 'GhiChu'];
-      const rows = state.debts.map(d => [
-        d.id,
-        d.type === 'receivable' ? 'PhaiThu' : 'PhaiTra',
-        `"${(d.partyName || '').replace(/"/g, '""')}"`,
-        `"${d.phone || ''}"`,
-        `"${d.category || ''}"`,
-        d.principal,
-        d.paidAmount,
-        getRemaining(d),
-        d.interestRate || 0,
-        d.dueDate,
-        getStatus(d),
-        `"${(d.note || '').replace(/"/g, '""')}"`
-      ].join(','));
-      const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `so-cong-no-${TODAY}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast('Đã xuất báo cáo CSV!');
+    async function exportXLSX() {
+      const buttons = [document.getElementById('btnExportCsv'), document.getElementById('btnExportCsv2')];
+      buttons.forEach(button => button.disabled = true);
+      showToast('Đang tạo file Excel...');
+      try {
+        await window.SoNoExcel.download({
+          debts: state.debts, contacts: state.contacts, shopName: state.shopName,
+          today: TODAY, language: window.SoNoI18n.language,
+          getStatus, getRemaining
+        });
+        showToast('Đã xuất sổ công nợ Excel (.xlsx)!');
+      } catch (error) {
+        console.error('Excel export failed', error);
+        showToast('Không thể xuất Excel. Vui lòng kiểm tra mạng và thử lại.', 'error');
+      } finally { buttons.forEach(button => button.disabled = false); }
     }
 
     function backupJSON() {
@@ -2599,6 +2609,8 @@
       const SB_CFG_KEY = 'sono365_supabase_cfg';
       let sbClient = null;
       let sbUser = null;
+      let sbConfigIdentity = '';
+      let sbAuthSubscription = null;
 
       function loadSbConfig() {
         try {
@@ -2622,6 +2634,17 @@
       }
 
       function updateSbUI() {
+        const accountId = sbUser?.id || null;
+        document.body.classList.toggle('auth-required', !accountId);
+        document.getElementById('accountModal').classList.toggle('hidden', Boolean(accountId));
+        if (accountId !== activeAccountId) {
+          activeAccountId = accountId;
+          state.debts = []; state.contacts = []; state.shopName = ''; state.pinEnabled = false; state.sessionKey = null; state.sessionSalt = null;
+          document.getElementById('lockOverlay').classList.add('hidden');
+          document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+          STORAGE_KEY = accountId ? 'sono365_v1_user_' + accountId : 'sono365_v1';
+          if (accountId) { loadState(); switchTab('dashboard'); }
+        }
         const ready = Boolean(sbClient);
         document.getElementById('btnOpenAccount').textContent = sbUser ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký';
         document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${sbUser.email}` : 'Đang dùng trên thiết bị này';
@@ -2655,7 +2678,22 @@
       async function initSupabaseClient(url, key) {
         if (!window.supabase || !url || !key) { sbClient = null; sbUser = null; updateSbUI(); return null; }
         try {
-          sbClient = window.supabase.createClient(url, key);
+          const identity = url + '|' + key;
+          if (!sbClient || sbConfigIdentity !== identity) {
+            if (sbAuthSubscription) sbAuthSubscription.unsubscribe();
+            sbClient = window.supabase.createClient(url, key);
+            sbConfigIdentity = identity;
+            const clientForEvents = sbClient;
+            const result = sbClient.auth.onAuthStateChange((event, session) => {
+              if (event === 'INITIAL_SESSION') return;
+              setTimeout(() => {
+                if (sbClient !== clientForEvents) return;
+                sbUser = session?.user || null;
+                updateSbUI();
+              }, 0);
+            });
+            sbAuthSubscription = result.data.subscription;
+          }
           const { data } = await sbClient.auth.getUser();
           sbUser = data?.user || null;
           updateSbUI();
@@ -2681,6 +2719,7 @@
       const accountModal = document.getElementById('accountModal');
       let accountTrigger = null;
       function closeAccount() {
+        if (!sbUser) return;
         accountModal.classList.add('hidden');
         if (accountTrigger) accountTrigger.focus();
       }
@@ -2893,11 +2932,10 @@
           const jsonBlob = new Blob([JSON.stringify({ shopName: state.shopName, debts: state.debts, contacts: state.contacts }, null, 2)], { type: 'application/json' });
           await gdUploadMultipart(`SoNo365_Backup_${TODAY}.json`, 'application/json', jsonBlob, fBackup);
 
-          // Upload CSV sheet
-          const headers = ['ID', 'Loai', 'DoiTac', 'SDT', 'NoGoc', 'DaThanhToan', 'ConLai', 'HanThanhToan', 'GhiChu'];
-          const rows = state.debts.map(d => [d.id, d.type, `"${d.partyName}"`, `"${d.phone || ''}"`, d.principal, d.paidAmount, getRemaining(d), d.dueDate || '', `"${(d.note || '').replace(/"/g, '""')}"`].join(','));
-          const csvBlob = new Blob(['\uFEFF' + headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
-          await gdUploadMultipart(`SoNo365_CongNo_${TODAY}.csv`, 'text/csv', csvBlob, fExcel);
+          // Upload the same complete Excel workbook used by the download buttons.
+          const xlsxBuffer = await window.SoNoExcel.toBuffer({debts: state.debts, contacts: state.contacts, shopName: state.shopName, today: TODAY, language: window.SoNoI18n.language, getStatus, getRemaining});
+          const xlsxBlob = new Blob([xlsxBuffer], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+          await gdUploadMultipart(`SoNo365_CongNo_${TODAY}.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xlsxBlob, fExcel);
 
           // Upload proof images if present
           for (const d of state.debts) {
@@ -2913,8 +2951,8 @@
         }
       });
 
-      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
-      document.getElementById('btnExportCsv2').addEventListener('click', exportCSV);
+      document.getElementById('btnExportCsv').addEventListener('click', exportXLSX);
+      document.getElementById('btnExportCsv2').addEventListener('click', exportXLSX);
       document.getElementById('btnBackupJson').addEventListener('click', backupJSON);
 
       document.getElementById('btnResetDemo').addEventListener('click', () => {
@@ -2949,9 +2987,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      loadState();
       bindEvents();
-      switchTab('dashboard');
       if (window.lucide) window.lucide.createIcons();
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -2,13 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <meta name="sono365-build" content="1.4.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=3" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.4.1" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -51,7 +52,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img src="./logo.svg" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img src="./logo.svg?v=1.4.1" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
@@ -883,7 +884,7 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img src="./logo.svg" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img src="./logo.svg?v=1.4.1" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button">🇻🇳 <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button">🇬🇧 <span class="text-xs">EN</span></button>
 </div></div>
@@ -913,8 +914,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js"></script>
-  <script src="./export-xlsx.js"></script>
+  <script src="./i18n.js?v=1.4.1"></script>
+  <script src="./export-xlsx.js?v=1.4.1"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -2955,7 +2956,25 @@
       bindEvents();
       if (window.lucide) window.lucide.createIcons();
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        // Update the app shell without removing ledgers, accounts or saved settings.
+        navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'}).then(registration => registration.update()).catch(() => {});
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          const controller = navigator.serviceWorker.controller;
+          if (!controller) return;
+          const channel = new MessageChannel();
+          channel.port1.onmessage = event => {
+            channel.port1.close();
+            if (event.data?.version === '1.4.1') return;
+            // Ask before refreshing so an open form is not discarded.
+            const notice = document.createElement('button');
+            notice.type = 'button';
+            notice.className = 'fixed bottom-4 left-4 right-4 z-[110] rounded-xl bg-violet-700 p-3 text-sm font-semibold text-white shadow-lg';
+            notice.textContent = window.SoNoI18n?.language === 'en' ? 'Update ready. Tap to reload.' : 'Có bản cập nhật mới. Bấm để tải lại.';
+            notice.addEventListener('click', () => location.reload());
+            document.body.appendChild(notice);
+          };
+          controller.postMessage({type: 'SONO_GET_VERSION'}, [channel.port2]);
+        });
       }
     });
   </script>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'sono365-shell-v1.3-supabase-ready';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './i18n.js', './export-xlsx.js'];
+const CACHE_NAME = 'sono365-shell-v1.4-brand03';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './i18n.js', './export-xlsx.js', './logo.svg', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

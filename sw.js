@@ -1,4 +1,4 @@
-const RELEASE = '1.4.4';
+const RELEASE = '1.4.5';
 const CACHE_NAME = 'sono365-shell-' + RELEASE;
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg?v=' + RELEASE, './i18n.js?v=' + RELEASE, './export-xlsx.js?v=' + RELEASE, './logo.svg?v=' + RELEASE, './logo-en.svg?v=' + RELEASE, './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', event => {

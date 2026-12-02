@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.5.3" />
+  <meta name="sono365-build" content="1.6.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.5.3" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.6.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,7 +54,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.5.3" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.6.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
@@ -510,8 +510,8 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-slate-600"><tr><th class="text-left px-4 py-3">Tên đăng nhập</th><th class="text-left px-4 py-3">Email</th><th class="text-left px-4 py-3">Vai trò</th><th class="text-left px-4 py-3">Trạng thái</th><th class="text-right px-4 py-3">Thao tác</th></tr></thead>
-            <tbody id="userTableBody" class="divide-y divide-slate-100"><tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Đang tải...</td></tr></tbody>
+            <thead class="bg-slate-50 text-slate-600"><tr><th class="text-left px-4 py-3">Tên đăng nhập</th><th class="text-left px-4 py-3">Email</th><th class="text-left px-4 py-3">Vai trò</th><th class="text-left px-4 py-3">Gói</th><th class="text-left px-4 py-3">Hết hạn</th><th class="text-left px-4 py-3">Trạng thái</th><th class="text-right px-4 py-3">Thao tác</th></tr></thead>
+            <tbody id="userTableBody" class="divide-y divide-slate-100"><tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Đang tải...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -521,7 +521,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.5.3</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.6.0</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -932,9 +932,22 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
 
+
+  <div id="planModal" class="hidden fixed inset-0 z-[96] bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <h2 id="planModalTitle" class="text-xl font-bold text-slate-900">Cập nhật gói người dùng</h2>
+      <p id="planUserLabel" class="mt-1 text-sm text-slate-500"></p>
+      <div class="mt-5 space-y-4">
+        <div><label for="planType" class="block text-xs font-medium text-slate-700 mb-1">Loại gói</label><select id="planType" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"><option value="free">Free</option><option value="pro">Pro có thời hạn</option><option value="lifetime">Pro vĩnh viễn</option></select></div>
+        <div id="planExpiryBox"><label for="planExpiry" class="block text-xs font-medium text-slate-700 mb-1">Ngày hết hạn</label><input id="planExpiry" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        <div class="flex gap-2"><button id="btnCancelPlan" type="button" class="flex-1 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-medium">Hủy</button><button id="btnSavePlan" type="button" class="flex-1 px-4 py-2 rounded-xl bg-violet-600 text-white font-semibold">Lưu gói</button></div>
+      </div>
+    </div>
+  </div>
+
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.5.3" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.6.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -948,7 +961,7 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.5.3" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.6.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-2)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
 </div></div>
@@ -978,8 +991,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.5.3"></script>
-  <script src="./export-xlsx.js?v=1.5.3"></script>
+  <script src="./i18n.js?v=1.6.0"></script>
+  <script src="./export-xlsx.js?v=1.6.0"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -2709,8 +2722,12 @@
         }
         const ready = Boolean(sbClient);
         const accountName = sbUser?.user_metadata?.username || sbUser?.email || '';
+        const plan = sbUser?.app_metadata?.plan || 'free';
+        const planExpiry = sbUser?.app_metadata?.plan_expires_at || '';
+        const planExpired = plan === 'pro' && planExpiry && new Date(planExpiry).getTime() < Date.now();
+        const planLabel = plan === 'lifetime' ? 'Pro vĩnh viễn' : (plan === 'pro' && !planExpired ? 'Pro' : 'Free');
         document.getElementById('btnOpenAccount').textContent = sbUser ? accountName : 'Đăng nhập / Đăng ký';
-        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName}${admin ? ' · Admin' : ''}` : 'Đang dùng trên thiết bị này';
+        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName}${admin ? ' · Admin' : ''} · ${planLabel}` : 'Đang dùng trên thiết bị này';
         document.getElementById('accountNotice').classList.toggle('hidden', ready);
         ['btnSbSignIn', 'btnSbSignUp'].forEach(id => {
           const button = document.getElementById(id);
@@ -2899,29 +2916,45 @@
         return button;
       }
 
+      function planLabelForUser(user) {
+        if (user.plan === 'lifetime') return 'Pro vĩnh viễn';
+        if (user.plan === 'pro') {
+          if (user.plan_expires_at && new Date(user.plan_expires_at).getTime() < Date.now()) return 'Pro đã hết hạn';
+          return 'Pro';
+        }
+        return 'Free';
+      }
+      function formatPlanExpiry(user) {
+        if (user.plan === 'lifetime') return 'Vĩnh viễn';
+        if (user.plan !== 'pro' || !user.plan_expires_at) return '—';
+        return new Date(user.plan_expires_at).toLocaleDateString(window.SoNoI18n?.language === 'en' ? 'en-GB' : 'vi-VN');
+      }
+
       async function renderUserManagement() {
         const body = document.getElementById('userTableBody');
         if (!body || sbUser?.app_metadata?.role !== 'admin') return;
         body.replaceChildren();
         const loadingRow = document.createElement('tr');
         const loadingCell = document.createElement('td');
-        loadingCell.colSpan = 5; loadingCell.className = 'px-4 py-8 text-center text-slate-500'; loadingCell.textContent = 'Đang tải...';
+        loadingCell.colSpan = 7; loadingCell.className = 'px-4 py-8 text-center text-slate-500'; loadingCell.textContent = 'Đang tải...';
         loadingRow.appendChild(loadingCell); body.appendChild(loadingRow);
         try {
           const result = await callUserAdmin({ action: 'list' });
           body.replaceChildren();
           result.users.forEach(user => {
             const row = document.createElement('tr');
-            const values = [user.username, user.email, user.role === 'admin' ? 'Quản trị viên' : 'Người dùng', user.active ? 'Đang hoạt động' : 'Đã khóa'];
+            const values = [user.username, user.email, user.role === 'admin' ? 'Quản trị viên' : 'Người dùng', planLabelForUser(user), formatPlanExpiry(user), user.active ? 'Đang hoạt động' : 'Đã khóa'];
             values.forEach((value, index) => {
               const cell = document.createElement('td');
-              cell.className = 'px-4 py-3 ' + (index === 3 ? (user.active ? 'text-emerald-700' : 'text-rose-700') : 'text-slate-700');
+              cell.className = 'px-4 py-3 ' + (index === 5 ? (user.active ? 'text-emerald-700' : 'text-rose-700') : 'text-slate-700');
               cell.textContent = value || '—'; row.appendChild(cell);
             });
             const actions = document.createElement('td');
             actions.className = 'px-4 py-3 text-right';
             const wrap = document.createElement('div'); wrap.className = 'inline-flex flex-wrap justify-end gap-1.5';
             wrap.append(
+              makeActionButton('Gói / Gia hạn', 'plan', user.id, 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'),
+              makeActionButton('Reset dữ liệu', 'reset_data', user.id, 'bg-blue-50 text-blue-700 hover:bg-blue-100'),
               makeActionButton('Đặt lại mật khẩu', 'reset', user.id, 'bg-amber-50 text-amber-700 hover:bg-amber-100'),
               makeActionButton(user.role === 'admin' ? 'Hạ quyền' : 'Cấp Admin', 'role', user.id, 'bg-violet-50 text-violet-700 hover:bg-violet-100'),
               makeActionButton(user.active ? 'Khóa' : 'Mở khóa', 'active', user.id, 'bg-slate-100 text-slate-700 hover:bg-slate-200'),
@@ -2930,6 +2963,9 @@
             wrap.querySelectorAll('button').forEach(button => {
               button.dataset.currentRole = user.role;
               button.dataset.currentActive = String(user.active);
+              button.dataset.currentPlan = user.plan || 'free';
+              button.dataset.planExpiry = user.plan_expires_at || '';
+              button.dataset.username = user.username || user.email;
               if (user.id === sbUser.id && ['role','active','delete'].includes(button.dataset.adminAction)) {
                 button.disabled = true; button.classList.add('opacity-40','cursor-not-allowed');
               }
@@ -2938,13 +2974,13 @@
           });
           if (!result.users.length) {
             const row = document.createElement('tr'), cell = document.createElement('td');
-            cell.colSpan = 5; cell.className = 'px-4 py-8 text-center text-slate-500'; cell.textContent = 'Chưa có người dùng.';
+            cell.colSpan = 7; cell.className = 'px-4 py-8 text-center text-slate-500'; cell.textContent = 'Chưa có người dùng.';
             row.appendChild(cell); body.appendChild(row);
           }
         } catch {
           body.replaceChildren();
           const row = document.createElement('tr'), cell = document.createElement('td');
-          cell.colSpan = 5; cell.className = 'px-4 py-8 text-center text-rose-600'; cell.textContent = 'Không thể tải danh sách người dùng.';
+          cell.colSpan = 7; cell.className = 'px-4 py-8 text-center text-rose-600'; cell.textContent = 'Không thể tải danh sách người dùng.';
           row.appendChild(cell); body.appendChild(row);
         }
       }
@@ -2964,13 +3000,47 @@
         } catch { showToast('Không thể tạo người dùng. Tên đăng nhập/email có thể đã tồn tại.', 'error'); }
       });
 
+      let editingPlanUserId = '';
+      function closePlanModal() {
+        editingPlanUserId = '';
+        document.getElementById('planModal').classList.add('hidden');
+      }
+      function syncPlanExpiryVisibility() {
+        document.getElementById('planExpiryBox').classList.toggle('hidden', document.getElementById('planType').value !== 'pro');
+      }
+      document.getElementById('planType').addEventListener('change', syncPlanExpiryVisibility);
+      document.getElementById('btnCancelPlan').addEventListener('click', closePlanModal);
+      document.getElementById('btnSavePlan').addEventListener('click', async () => {
+        const plan = document.getElementById('planType').value;
+        const expiresAt = document.getElementById('planExpiry').value;
+        if (plan === 'pro' && !expiresAt) return showToast('Chọn ngày hết hạn cho gói Pro.', 'error');
+        try {
+          await callUserAdmin({ action: 'set_plan', user_id: editingPlanUserId, plan, expires_at: expiresAt || null });
+          closePlanModal();
+          showToast(plan === 'lifetime' ? 'Đã mở khóa Pro vĩnh viễn.' : (plan === 'pro' ? 'Đã cập nhật thời hạn gói Pro.' : 'Đã chuyển người dùng về gói Free.'));
+          renderUserManagement();
+        } catch { showToast('Không thể cập nhật gói người dùng.', 'error'); }
+      });
+
       document.getElementById('userTableBody').addEventListener('click', async event => {
         const button = event.target.closest('[data-admin-action]');
         if (!button || button.disabled) return;
         const userId = button.dataset.userId;
         const action = button.dataset.adminAction;
         try {
-          if (action === 'reset') {
+          if (action === 'plan') {
+            editingPlanUserId = userId;
+            document.getElementById('planUserLabel').textContent = button.dataset.username || '';
+            document.getElementById('planType').value = button.dataset.currentPlan || 'free';
+            document.getElementById('planExpiry').value = (button.dataset.planExpiry || '').slice(0, 10);
+            syncPlanExpiryVisibility();
+            document.getElementById('planModal').classList.remove('hidden');
+            return;
+          } else if (action === 'reset_data') {
+            if (!confirm('Xóa toàn bộ dữ liệu sổ công nợ trên Cloud của người dùng này?')) return;
+            await callUserAdmin({ action: 'reset_data', user_id: userId });
+            showToast('Đã reset toàn bộ dữ liệu Cloud của người dùng.');
+          } else if (action === 'reset') {
             const password = prompt('Nhập mật khẩu tạm mới (tối thiểu 6 ký tự):');
             if (password === null) return;
             if (password.length < 6) return showToast('Mật khẩu phải có tối thiểu 6 ký tự.', 'error');
@@ -3229,7 +3299,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.5.3') return;
+            if (event.data?.version === '1.6.0') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

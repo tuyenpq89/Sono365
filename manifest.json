@@ -1,0 +1,19 @@
+{
+  "name": "SoNo365 — Quản lý Công nợ & Trả nợ",
+  "short_name": "SoNo365",
+  "description": "Sổ công nợ 2 chiều, ảnh nhắc nợ và lập kế hoạch trả nợ thông minh.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

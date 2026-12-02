@@ -1,0 +1,2893 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SoNo365" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>SoNo365 — Quản lý Công nợ &amp; Lập kế hoạch Trả nợ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate">SoNo365</span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">Bản Thương Mại</span>
+          </div>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">Sổ công nợ 2 chiều &amp; Chiến lược trả nợ thông minh</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnQuickLock" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition" title="Khóa màn hình ngay">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">Khóa</span>
+        </button>
+        <button id="btnSecurityModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
+          <i data-lucide="shield-check" class="w-4 h-4 text-slate-500"></i>
+          <span id="securityBtnText" class="hidden sm:inline">Mã PIN</span>
+        </button>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Xuất Excel (CSV)</span>
+        </button>
+        <button id="btnAddDebt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Thêm khoản nợ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
+      <nav class="flex items-center gap-1 overflow-x-auto py-1" aria-label="Điều hướng chính">
+        <button data-tab="dashboard" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Tổng quan</span>
+        </button>
+        <button data-tab="ledger" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Sổ công nợ 2 chiều</span>
+        </button>
+        <button data-tab="planner" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="trending-down" class="w-4 h-4"></i>
+          <span>Kế hoạch trả nợ</span>
+        </button>
+        <button data-tab="settings" type="button" class="tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="database" class="w-4 h-4"></i>
+          <span>Sao lưu &amp; Dữ liệu</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="view-dashboard" class="tab-panel space-y-6">
+      <!-- KPI Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng Phải Thu</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiReceivable" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
+          <p id="kpiReceivableSub" class="mt-1 text-xs text-slate-500">0 khoản đang theo dõi</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng Phải Trả</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiPayable" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
+          <p id="kpiPayableSub" class="mt-1 text-xs text-slate-500">0 khoản đang trả</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Vị Thế Nợ Ròng</span>
+            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="scale" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiNet" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
+          <p id="kpiNetSub" class="mt-1 text-xs text-slate-500">Phải thu trừ Phải trả</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Cần Xử Lý Ngay</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="bell-ring" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div id="kpiAlert" class="mt-3 text-2xl font-bold text-amber-600 tabular-nums">0 khoản</div>
+          <p id="kpiAlertSub" class="mt-1 text-xs text-slate-500">Quá hạn hoặc đến hạn trong 7 ngày</p>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Dòng tiền công nợ theo đối tác hàng đầu</h2>
+              <p class="text-xs text-slate-500">So sánh số dư còn lại và số đã thanh toán (VNĐ)</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartCashflow"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-semibold text-slate-900">Cơ cấu trạng thái công nợ</h2>
+            <p class="text-xs text-slate-500">Tỷ trọng theo giá trị dư nợ hiện tại</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chartStatus"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smart Reminders -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Nhắc nợ thông minh &amp; Hạn thanh toán gần nhất</h2>
+            <p class="text-xs text-slate-500">Tạo mẫu tin nhắn nhắc nợ chuyên nghiệp chỉ với 1 lần chạm hoặc ghi nhận thanh toán ngay</p>
+          </div>
+        </div>
+        <div id="remindersList" class="divide-y divide-slate-100"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LEDGER -->
+    <section id="view-ledger" class="tab-panel hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="searchInput" type="text" placeholder="Tìm theo tên đối tác, SĐT, ghi chú..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filterType" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Tất cả loại nợ</option>
+              <option value="receivable">Phải thu (Cho vay / Bán chịu)</option>
+              <option value="payable">Phải trả (Đi vay / Nhập hàng)</option>
+            </select>
+            <select id="filterStatus" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Mọi trạng thái</option>
+              <option value="overdue">Quá hạn</option>
+              <option value="upcoming">Sắp đến hạn (≤ 7 ngày)</option>
+              <option value="active">Đang theo dõi</option>
+              <option value="paid">Đã tất toán</option>
+            </select>
+            <select id="sortBy" class="px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="dueDate">Sắp xếp: Hạn thanh toán</option>
+              <option value="remainingDesc">Sắp xếp: Dư nợ cao nhất</option>
+              <option value="interestDesc">Sắp xếp: Lãi suất cao nhất</option>
+            </select>
+            <button id="btnOpenImportContacts" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition">
+              <i data-lucide="contact" class="w-4 h-4"></i>
+              <span>Nhập danh bạ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 pr-4">Đối tác / Khoản nợ</th>
+                <th class="py-3 px-3">Loại</th>
+                <th class="py-3 px-3 text-right">Nợ gốc</th>
+                <th class="py-3 px-3 text-right">Đã trả / Thu</th>
+                <th class="py-3 px-3 text-right">Còn lại</th>
+                <th class="py-3 px-3 text-right">Lãi suất</th>
+                <th class="py-3 px-3">Hạn &amp; Trạng thái</th>
+                <th class="py-3 pl-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="ledgerEmpty" class="hidden py-12 text-center text-slate-500 text-sm">
+          Không tìm thấy khoản công nợ nào khớp với bộ lọc hiện tại.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PAYOFF PLANNER -->
+    <section id="view-planner" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Mô phỏng Chiến lược Trả nợ (Snowball vs Avalanche)</h2>
+            <p class="text-xs text-slate-500 mt-1">Tự động tính toán trên toàn bộ các khoản <strong>Phải trả</strong> đang còn dư nợ</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto">
+            <div>
+              <label for="inputExtraMonthly" class="block text-xs font-medium text-slate-600 mb-1">Trả thêm mỗi tháng (₫)</label>
+              <input id="inputExtraMonthly" type="number" min="0" step="500000" value="5000000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="inputSnowflake" class="block text-xs font-medium text-slate-600 mb-1">Trả đột xuất 1 lần (Snowflake)</label>
+              <input id="inputSnowflake" type="number" min="0" step="1000000" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </div>
+            <div>
+              <label for="selectStrategy" class="block text-xs font-medium text-slate-600 mb-1">Chiến lược ưu tiên</label>
+              <select id="selectStrategy" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="avalanche">Avalanche (Lãi cao nhất trước)</option>
+                <option value="snowball">Snowball (Dư nợ nhỏ nhất trước)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Planner Comparison KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Ngày sạch nợ dự kiến</div>
+            <div id="planDebtFreeDate" class="mt-1.5 text-xl font-bold text-blue-700 tabular-nums">—</div>
+            <div id="planMonthsSaved" class="mt-0.5 text-xs text-emerald-700 font-medium">—</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Tổng tiền lãi (Theo chiến lược)</div>
+            <div id="planTotalInterest" class="mt-1.5 text-xl font-bold text-slate-900 tabular-nums">0 ₫</div>
+            <div id="planInterestSaved" class="mt-0.5 text-xs text-emerald-700 font-medium">—</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">Tổng ngân sách trả/tháng</div>
+            <div id="planMonthlyTotal" class="mt-1.5 text-xl font-bold text-slate-900 tabular-nums">0 ₫</div>
+            <div class="mt-0.5 text-xs text-slate-500">Tối thiểu + Ngân sách trả thêm</div>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-medium text-slate-500">So sánh Avalanche vs Snowball</div>
+            <div id="planMethodDiff" class="mt-1.5 text-base font-bold text-slate-900 tabular-nums">—</div>
+            <div id="planMethodHint" class="mt-0.5 text-xs text-slate-500">—</div>
+          </div>
+        </div>
+
+        <div class="relative h-72 mt-2">
+          <canvas id="chartPayoff"></canvas>
+        </div>
+      </div>
+
+      <!-- Payoff Priority Order Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-slate-900 mb-3">Thứ tự ưu tiên tất toán từng khoản vay</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 pr-4">Thứ tự</th>
+                <th class="py-3 px-3">Khoản phải trả</th>
+                <th class="py-3 px-3 text-right">Dư nợ hiện tại</th>
+                <th class="py-3 px-3 text-right">Lãi suất (%/năm)</th>
+                <th class="py-3 px-3 text-right">Trả tối thiểu/tháng</th>
+                <th class="py-3 pl-3 text-right">Dự kiến tất toán sau</th>
+              </tr>
+            </thead>
+            <tbody id="plannerOrderBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA & SETTINGS -->
+    <section id="view-settings" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="shield" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-semibold text-slate-900">Khóa màn hình PIN &amp; Mã hóa cục bộ AES-GCM</h2>
+              <span id="settingsSecBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Chưa bật</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">Khi bật mã PIN, toàn bộ sổ công nợ và ảnh bằng chứng được mã hóa bằng khóa 256-bit (PBKDF2 + AES-GCM) trước khi lưu vào trình duyệt.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnSettingsSecurity" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">Thiết lập mã PIN</button>
+        </div>
+      </div>
+
+      <!-- Supabase Cloud Sync Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <i data-lucide="cloud" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-semibold text-slate-900">Đồng bộ Đám mây (Supabase)</h2>
+                <span id="sbStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Chưa kết nối</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Dán Project URL và Anon Key từ Supabase để đăng nhập và đồng bộ dữ liệu nhiều thiết bị</p>
+            </div>
+          </div>
+          <button id="btnSbSignOut" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Đăng xuất</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="sbUrlInput" class="block text-xs font-medium text-slate-700 mb-1">Supabase Project URL</label>
+            <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label for="sbKeyInput" class="block text-xs font-medium text-slate-700 mb-1">Supabase Anon Key</label>
+            <input id="sbKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div id="sbAuthBox" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-1">
+          <div>
+            <label for="sbEmailInput" class="block text-xs font-medium text-slate-700 mb-1">Email tài khoản</label>
+            <input id="sbEmailInput" type="email" placeholder="ten@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label for="sbPassInput" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu</label>
+            <input id="sbPassInput" type="password" placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSbSignIn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Đăng nhập</button>
+            <button id="btnSbSignUp" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Đăng ký</button>
+          </div>
+        </div>
+
+        <div id="sbSyncActions" class="hidden flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <span id="sbUserEmailLabel" class="text-xs text-slate-600 font-medium"></span>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnSbPull" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              <i data-lucide="cloud-download" class="w-4 h-4"></i>
+              <span>Tải từ Cloud</span>
+            </button>
+            <button id="btnSbPush" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+              <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+              <span>Đẩy lên Cloud</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Drive Per-User Folder Sync Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <i data-lucide="folder-tree" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-semibold text-slate-900">Lưu trữ khoa học trên Google Drive của từng User</h2>
+                <span id="gdStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Chưa kết nối</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Tự động tạo cây thư mục riêng cho từng user: <code>SoNo365/&lt;Tên_Shop&gt;/</code> gồm 4 thư mục con chuẩn hóa</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700">01_So_Cong_No_Excel</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700">02_Bang_Chung_Anh</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700">03_Anh_Nhac_No</div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 font-medium text-slate-700">04_Sao_Luu_JSON</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p class="text-xs text-slate-500">Bấm kết nối một lần để ứng dụng tự tạo và lưu công nợ vào Drive riêng của bạn.</p>
+          <div class="flex gap-2 shrink-0">
+            <button id="btnGdConnect" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+              <i data-lucide="hard-drive" class="w-4 h-4"></i>
+              <span>Kết nối Google Drive của tôi</span>
+            </button>
+            <button id="btnGdSync" type="button" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Tạo thư mục &amp; Lưu ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <i data-lucide="hard-drive-download" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Sao lưu &amp; Xuất báo cáo</h2>
+              <p class="text-xs text-slate-500">Dữ liệu được lưu cục bộ trên trình duyệt của bạn</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="btnExportCsv2" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              <span>Xuất sổ công nợ (.CSV)</span>
+            </button>
+            <button id="btnBackupJson" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Tải bản sao lưu (.JSON)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="upload" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Khôi phục hoặc Khởi tạo lại</h2>
+              <p class="text-xs text-slate-500">Nhập file sao lưu JSON hoặc khôi phục bộ dữ liệu mẫu</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Nhập file .JSON</span>
+              <input id="inputRestoreJson" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button id="btnResetDemo" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Khôi phục dữ liệu mẫu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: ADD DEBT -->
+  <div id="modalAddDebt" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="addDebtModalTitle" class="text-lg font-bold text-slate-900">Thêm khoản công nợ mới</h3>
+        <button data-close-modal="modalAddDebt" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="formAddDebt" class="space-y-3.5">
+        <input id="fEditId" type="hidden" />
+        <div id="quickContactWrap" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+          <select id="fQuickContact" class="flex-1 text-xs sm:text-sm bg-transparent text-slate-700 focus:outline-none">
+            <option value="">-- Chọn nhanh từ Danh bạ đã lưu --</option>
+          </select>
+          <button id="btnQuickImportInModal" type="button" class="text-xs font-semibold text-blue-600 hover:underline shrink-0">+ Nhập danh bạ</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Loại công nợ</label>
+            <select id="fType" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="receivable">Phải thu (Khách nợ mình)</option>
+              <option value="payable">Phải trả (Mình nợ đối tác/NH)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Phân nhóm</label>
+            <select id="fCategory" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Khách hàng">Khách hàng</option>
+              <option value="Nhà cung cấp">Nhà cung cấp</option>
+              <option value="Ngân hàng / Tín dụng">Ngân hàng / Tín dụng</option>
+              <option value="Cá nhân">Cá nhân</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Tên đối tác / Khoản vay *</label>
+            <input id="fParty" type="text" required placeholder="VD: Công ty Minh Anh" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Số điện thoại</label>
+            <input id="fPhone" type="text" placeholder="0901234567" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Số tiền gốc (₫) *</label>
+            <input id="fPrincipal" type="number" min="1000" required placeholder="15000000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Lãi suất (%/năm)</label>
+            <input id="fInterest" type="number" min="0" max="200" step="0.1" value="0" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Trả tối thiểu/tháng (tùy chọn)</label>
+            <input id="fMinPay" type="number" min="0" step="100000" placeholder="Có thể bỏ trống" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Ngày phát sinh</label>
+            <input id="fStartDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Hạn thanh toán (tùy chọn)</label>
+            <input id="fDueDate" type="date" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Ghi chú hợp đồng / Hóa đơn</label>
+          <input id="fNote" type="text" placeholder="VD: Hóa đơn #HD-2026-88" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Ảnh bằng chứng ghi nợ (hợp đồng, giấy vay, bill...)</label>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>Chọn ảnh đính kèm</span>
+              <input id="fProofInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="fProofClear" type="button" class="hidden text-xs font-medium text-rose-600 hover:underline">Xóa ảnh</button>
+          </div>
+          <div id="fProofPreviewWrap" class="hidden mt-2">
+            <img id="fProofPreview" src="" alt="Xem trước bằng chứng ghi nợ" class="max-h-36 rounded-xl border border-slate-200 object-contain" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button data-close-modal="modalAddDebt" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700">Lưu khoản nợ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT -->
+  <div id="modalPay" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Ghi nhận thanh toán</h3>
+        <button data-close-modal="modalPay" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="payDebtSummary" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm"></div>
+      <form id="formPay" class="space-y-3.5">
+        <input id="pDebtId" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Số tiền thanh toán (₫) *</label>
+          <input id="pAmount" type="number" min="1000" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Ngày giao dịch</label>
+            <input id="pDate" type="date" required class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Phương thức</label>
+            <select id="pMethod" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white">
+              <option value="Chuyển khoản">Chuyển khoản</option>
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Ví điện tử">Ví điện tử</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Ghi chú giao dịch</label>
+          <input id="pNote" type="text" placeholder="VD: Thanh toán đợt 2" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Ảnh bằng chứng trả/thu nợ (ảnh chuyển khoản, biên nhận...)</label>
+          <div class="flex items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>Chọn ảnh đính kèm</span>
+              <input id="pProofInput" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="pProofClear" type="button" class="hidden text-xs font-medium text-rose-600 hover:underline">Xóa ảnh</button>
+          </div>
+          <div id="pProofPreviewWrap" class="hidden mt-2">
+            <img id="pProofPreview" src="" alt="Xem trước bằng chứng trả nợ" class="max-h-36 rounded-xl border border-slate-200 object-contain" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button data-close-modal="modalPay" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700">Xác nhận thu/trả</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL HISTORY -->
+  <div id="modalDetail" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="detailTitle" class="text-lg font-bold text-slate-900">Chi tiết đối soát</h3>
+        <button data-close-modal="modalDetail" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailContent" class="space-y-4 text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE PREVIEW -->
+  <div id="modalImagePreview" class="hidden fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full bg-white rounded-2xl p-3 shadow-2xl">
+      <div class="flex items-center justify-between pb-2 px-1">
+        <span id="imgPreviewCaption" class="text-sm font-semibold text-slate-800">Ảnh bằng chứng</span>
+        <button data-close-modal="modalImagePreview" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <img id="imgPreviewFull" src="" alt="Ảnh bằng chứng phóng to" class="w-full max-h-[75vh] object-contain rounded-xl bg-slate-50" />
+    </div>
+  </div>
+
+  <!-- MODAL: SECURITY / PIN -->
+  <div id="modalSecurity" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="secModalTitle" class="text-lg font-bold text-slate-900">Thiết lập mã PIN bảo mật</h3>
+        <button data-close-modal="modalSecurity" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-500">Mã PIN (4–6 chữ số) dùng để khóa màn hình và tạo khóa mã hóa AES-GCM 256-bit bảo vệ dữ liệu công nợ trên thiết bị này.</p>
+      <form id="formSecurity" class="space-y-3.5">
+        <div id="secCurrentWrap" class="hidden">
+          <label class="block text-xs font-medium text-slate-700 mb-1">Mã PIN hiện tại *</label>
+          <input id="secCurrentPin" type="password" inputmode="numeric" maxlength="6" placeholder="Nhập PIN hiện tại" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tracking-widest" />
+        </div>
+        <div id="secNewWrap">
+          <label id="secNewLabel" class="block text-xs font-medium text-slate-700 mb-1">Mã PIN mới (4–6 chữ số) *</label>
+          <input id="secNewPin" type="password" inputmode="numeric" maxlength="6" placeholder="VD: 123456" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tracking-widest" />
+        </div>
+        <div id="secConfirmWrap">
+          <label class="block text-xs font-medium text-slate-700 mb-1">Xác nhận mã PIN *</label>
+          <input id="secConfirmPin" type="password" inputmode="numeric" maxlength="6" placeholder="Nhập lại mã PIN" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tracking-widest" />
+        </div>
+        <p id="secError" class="hidden text-xs font-medium text-rose-600"></p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button id="btnDisablePin" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Tắt mã PIN</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button data-close-modal="modalSecurity" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700">Lưu &amp; Mã hóa</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOCK SCREEN OVERLAY -->
+  <div id="lockOverlay" class="hidden fixed inset-0 z-50 bg-slate-900/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-5 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto shadow-md">
+        <i data-lucide="lock" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">SoNo365 đang khóa</h2>
+        <p class="text-xs text-slate-500 mt-1">Dữ liệu đã được mã hóa AES-GCM. Nhập mã PIN để giải mã và tiếp tục.</p>
+      </div>
+      <form id="formUnlock" class="space-y-3">
+        <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="Nhập mã PIN (4–6 số)" class="w-full px-4 py-3 text-center text-lg font-bold tracking-[0.4em] border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <p id="unlockError" class="hidden text-xs font-medium text-rose-600"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition">Mở khóa dữ liệu</button>
+      </form>
+      <div class="pt-2 border-t border-slate-100">
+        <button id="btnForgotReset" type="button" class="text-xs text-slate-500 hover:text-rose-600 transition">Quên mã PIN? Xóa dữ liệu cũ &amp; đặt lại</button>
+        <div id="forgotConfirmBox" class="hidden mt-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 space-y-2">
+          <p class="text-xs text-rose-700">Thao tác này sẽ xóa dữ liệu mã hóa hiện tại và khôi phục dữ liệu mẫu. Tiếp tục?</p>
+          <div class="flex justify-center gap-2">
+            <button id="btnCancelForgot" type="button" class="px-3 py-1 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700">Hủy</button>
+            <button id="btnConfirmForgot" type="button" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-600 text-white">Xóa &amp; Đặt lại</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ACTION SHEET (GIONG MENU DIEN THOAI) -->
+  <div id="modalActionSheet" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/80">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="asAvatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">A</div>
+          <div class="min-w-0">
+            <div id="asName" class="font-bold text-slate-900 truncate">Tên khách hàng</div>
+            <div id="asPhone" class="text-xs text-slate-500 truncate">SĐT</div>
+          </div>
+        </div>
+        <div class="text-right shrink-0">
+          <div id="asAmount" class="font-bold text-sm text-rose-600 tabular-nums">0 ₫</div>
+          <div id="asStatus" class="text-xs text-slate-500">Trạng thái</div>
+        </div>
+      </div>
+      <div class="divide-y divide-slate-100 text-sm">
+        <button id="asBtnAddTx" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="list-plus" class="w-5 h-5 text-blue-600"></i>
+          <span class="font-medium">Thêm giao dịch (Thu/Trả một phần)</span>
+        </button>
+        <button id="asBtnSettle" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>
+          <span class="font-medium">Tất toán toàn bộ</span>
+        </button>
+        <a id="asBtnCall" href="tel:" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="phone" class="w-5 h-5 text-blue-600"></i>
+          <span id="asCallLabel" class="font-medium">Gọi trực tiếp</span>
+        </a>
+        <button id="asBtnRemind" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="bell" class="w-5 h-5 text-blue-600"></i>
+          <span class="font-medium">Gửi lời nhắc thanh toán</span>
+        </button>
+        <button id="asBtnBookmark" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="bookmark" class="w-5 h-5 text-amber-500"></i>
+          <span id="asBookmarkLabel" class="font-medium">Dấu trang (Ghim lên đầu)</span>
+        </button>
+        <button id="asBtnDetail" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="file-text" class="w-5 h-5 text-slate-500"></i>
+          <span class="font-medium">Xem chi tiết &amp; Ảnh bằng chứng</span>
+        </button>
+        <button id="asBtnEdit" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-slate-700 hover:bg-slate-50 transition text-left">
+          <i data-lucide="pencil" class="w-5 h-5 text-blue-600"></i>
+          <span class="font-medium">Chỉnh sửa tài khoản</span>
+        </button>
+        <button id="asBtnDelete" type="button" class="w-full px-5 py-3.5 flex items-center gap-3.5 text-rose-600 hover:bg-rose-50 transition text-left">
+          <i data-lucide="trash-2" class="w-5 h-5 text-rose-600"></i>
+          <span class="font-medium">Xóa tài khoản</span>
+        </button>
+      </div>
+      <div class="p-3 bg-slate-50 border-t border-slate-100">
+        <button data-close-modal="modalActionSheet" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold text-slate-600 bg-white border border-slate-200 hover:bg-slate-100">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT CONTACTS -->
+  <div id="modalImportContacts" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Nhập khách hàng từ Danh bạ</h3>
+          <p class="text-xs text-slate-500">Chọn từ danh bạ điện thoại hoặc tải lên file danh bạ .VCF / .CSV</p>
+        </div>
+        <button data-close-modal="modalImportContacts" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 shrink-0">
+        <button id="btnNativeContactPicker" type="button" class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Mở Danh bạ điện thoại</span>
+        </button>
+        <label class="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer transition">
+          <i data-lucide="file-up" class="w-4 h-4"></i>
+          <span>Tải file .VCF / .CSV</span>
+          <input id="inputContactFile" type="file" accept=".vcf,.csv,text/vcard,text/csv" class="hidden" />
+        </label>
+      </div>
+
+      <div id="contactImportNotice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5 shrink-0"></div>
+
+      <div class="flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[160px]" id="importedPreviewList">
+        <div class="p-6 text-center text-xs text-slate-500">Chưa có liên hệ nào được chọn. Hãy mở danh bạ hoặc tải file <code>.vcf</code> (xuất từ iPhone/Android/Google Contacts).</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 pt-1 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500">Tạo mặc định:</span>
+          <select id="importDefaultType" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg bg-white">
+            <option value="receivable">Khách hàng (Phải thu)</option>
+            <option value="payable">Nhà cung cấp (Phải trả)</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button data-close-modal="modalImportContacts" type="button" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">Đóng</button>
+          <button id="btnConfirmImportContacts" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50" disabled>Lưu vào danh sách</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: REMINDER IMAGE GENERATOR -->
+  <div id="modalRemindCard" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Ảnh thông báo nhắc nợ</h3>
+          <p class="text-xs text-slate-500">Tổng hợp tất cả các bill chưa tất toán của đối tác để gửi Zalo / Messenger</p>
+        </div>
+        <button data-close-modal="modalRemindCard" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div>
+        <label for="remindShopNameInput" class="block text-xs font-medium text-slate-700 mb-1">Tên đơn vị / cửa hàng của bạn (hiển thị trên cùng ảnh)</label>
+        <input id="remindShopNameInput" type="text" placeholder="VD: Tạp hóa Minh Anh, Karaoke Dư Âm..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+        <img id="remindCardImg" src="" alt="Ảnh nhắc nợ công nợ" class="w-full h-auto rounded-lg shadow-xs" />
+      </div>
+
+      <div class="space-y-3 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btnNativeShare" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-xs transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Chia sẻ qua App khác (Zalo, Viber, Tele...)</span>
+          </button>
+          <a id="btnShareSms" href="sms:" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs transition">
+            <i data-lucide="message-square" class="w-4 h-4"></i>
+            <span id="smsBtnLabel">Gửi tin nhắn SMS</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a id="btnShareEmail" href="mailto:" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Gmail / Email</a>
+            <a id="btnShareTele" href="https://t.me/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 hover:bg-sky-100 transition">Telegram</a>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btnCopyRemindText" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sao chép chữ</button>
+            <button id="btnCopyRemindImg" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Sao chép ảnh</button>
+            <button id="btnDownloadRemindImg" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">Tải ảnh (.PNG)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
+    const APP_CONFIG = {
+      GOOGLE_CLIENT_ID: '' // Dán Google OAuth Client ID của bạn tại đây (VD: '123456-abc.apps.googleusercontent.com')
+    };
+    const STORAGE_KEY = 'sono365_v1';
+    const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' });
+
+    const DEFAULT_DEBTS = [
+      {
+        id: 'd1',
+        type: 'receivable',
+        partyName: 'Công ty TNHH Minh Anh',
+        phone: '0903 412 889',
+        category: 'Khách hàng',
+        principal: 45000000,
+        paidAmount: 15000000,
+        interestRate: 0,
+        minPayment: 10000000,
+        startDate: '2026-10-15',
+        dueDate: '2026-11-28',
+        note: 'Hợp đồng cung cấp vật tư #HD-104',
+        payments: [
+          { id: 'p1', date: '2026-11-05', amount: 15000000, method: 'Chuyển khoản', note: 'Đặt cọc đợt 1' }
+        ]
+      },
+      {
+        id: 'd2',
+        type: 'receivable',
+        partyName: 'Nguyễn Hoàng Nam',
+        phone: '0987 651 204',
+        category: 'Cá nhân',
+        principal: 18000000,
+        paidAmount: 6000000,
+        interestRate: 6,
+        minPayment: 3000000,
+        startDate: '2026-09-20',
+        dueDate: '2026-12-06',
+        note: 'Vay ngắn hạn xoay vốn cửa hàng',
+        payments: [
+          { id: 'p2', date: '2026-10-25', amount: 6000000, method: 'Chuyển khoản', note: 'Trả trước 1 phần' }
+        ]
+      },
+      {
+        id: 'd3',
+        type: 'receivable',
+        partyName: 'Cửa hàng Tạp hóa Hoa Mai',
+        phone: '0912 889 341',
+        category: 'Khách hàng',
+        principal: 24000000,
+        paidAmount: 24000000,
+        interestRate: 0,
+        minPayment: 0,
+        startDate: '2026-10-01',
+        dueDate: '2026-11-20',
+        note: 'Đơn hàng sỉ tháng 10',
+        payments: [
+          { id: 'p3', date: '2026-11-18', amount: 24000000, method: 'Chuyển khoản', note: 'Tất toán đủ' }
+        ]
+      },
+      {
+        id: 'd4',
+        type: 'payable',
+        partyName: 'Thẻ tín dụng Techcombank',
+        phone: '1800 588 822',
+        category: 'Ngân hàng / Tín dụng',
+        principal: 32000000,
+        paidAmount: 4000000,
+        interestRate: 26.5,
+        minPayment: 2000000,
+        startDate: '2026-08-10',
+        dueDate: '2026-12-05',
+        note: 'Sao kê kỳ tháng 11',
+        payments: [
+          { id: 'p4', date: '2026-11-05', amount: 4000000, method: 'Chuyển khoản', note: 'Thanh toán kỳ 11' }
+        ]
+      },
+      {
+        id: 'd5',
+        type: 'payable',
+        partyName: 'Nhà cung cấp Bao bì Việt',
+        phone: '0938 112 770',
+        category: 'Nhà cung cấp',
+        principal: 22000000,
+        paidAmount: 10000000,
+        interestRate: 0,
+        minPayment: 4000000,
+        startDate: '2026-10-12',
+        dueDate: '2026-12-18',
+        note: 'Công nợ nhập thùng carton Q4',
+        payments: [
+          { id: 'p5', date: '2026-11-12', amount: 10000000, method: 'Chuyển khoản', note: 'Thanh toán 50%' }
+        ]
+      },
+      {
+        id: 'd6',
+        type: 'payable',
+        partyName: 'Vay tín chấp VPBank',
+        phone: '1900 545 415',
+        category: 'Ngân hàng / Tín dụng',
+        principal: 90000000,
+        paidAmount: 15000000,
+        interestRate: 14.5,
+        minPayment: 4500000,
+        startDate: '2026-05-01',
+        dueDate: '2026-12-25',
+        note: 'Gói vay mở rộng kho hàng 24 tháng',
+        payments: [
+          { id: 'p6', date: '2026-11-25', amount: 15000000, method: 'Chuyển khoản', note: 'Trả góp định kỳ' }
+        ]
+      }
+    ];
+
+    let state = {
+      debts: [],
+      contacts: [],
+      shopName: 'Tạp hóa Minh Anh',
+      activeTab: 'dashboard',
+      extraMonthly: 5000000,
+      snowflake: 0,
+      strategy: 'avalanche',
+      pinEnabled: false,
+      sessionKey: null,
+      sessionSalt: null
+    };
+    let activeActionDebtId = null;
+    let parsedContactsBuffer = [];
+
+    let chartCashflow = null;
+    let chartStatus = null;
+    let chartPayoff = null;
+
+    function bufToB64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function deriveAesKey(pin, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await window.crypto.subtle.importKey(
+        'raw',
+        enc.encode(pin),
+        { name: 'PBKDF2' },
+        false,
+        ['deriveKey']
+      );
+      return window.crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptPayload(dataObj, key, saltBytes) {
+      const iv = window.crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+      const cipherBuf = await window.crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        encoded
+      );
+      return {
+        encrypted: true,
+        alg: 'AES-GCM',
+        salt: bufToB64(saltBytes),
+        iv: bufToB64(iv),
+        ciphertext: bufToB64(cipherBuf)
+      };
+    }
+
+    async function decryptPayload(payload, pin) {
+      const saltBytes = b64ToBuf(payload.salt);
+      const ivBytes = b64ToBuf(payload.iv);
+      const cipherBytes = b64ToBuf(payload.ciphertext);
+      const key = await deriveAesKey(pin, saltBytes);
+      const plainBuf = await window.crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv: ivBytes },
+        key,
+        cipherBytes
+      );
+      const jsonStr = new TextDecoder().decode(plainBuf);
+      return { data: JSON.parse(jsonStr), key, saltBytes };
+    }
+
+    function updateSecurityUI() {
+      const btnQuick = document.getElementById('btnQuickLock');
+      const secText = document.getElementById('securityBtnText');
+      const badge = document.getElementById('settingsSecBadge');
+      const btnSettings = document.getElementById('btnSettingsSecurity');
+      if (state.pinEnabled) {
+        btnQuick.classList.remove('hidden');
+        secText.textContent = 'AES-GCM Bật';
+        badge.textContent = 'Đang mã hóa AES-GCM 256-bit';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        btnSettings.textContent = 'Đổi / Tắt mã PIN';
+      } else {
+        btnQuick.classList.add('hidden');
+        secText.textContent = 'Mã PIN';
+        badge.textContent = 'Chưa bật';
+        badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700';
+        btnSettings.textContent = 'Thiết lập mã PIN';
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.encrypted) {
+            state.pinEnabled = true;
+            state.debts = [];
+            document.getElementById('lockOverlay').classList.remove('hidden');
+            updateSecurityUI();
+            return;
+          }
+          if (Array.isArray(parsed.debts) && parsed.debts.length > 0) {
+            state.debts = parsed.debts;
+            state.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : syncContactsFromDebts(parsed.debts);
+            if (parsed.shopName) state.shopName = parsed.shopName;
+            updateSecurityUI();
+            return;
+          }
+        }
+      } catch (e) { /* ignore storage errors */ }
+      state.debts = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+      state.contacts = syncContactsFromDebts(state.debts);
+      updateSecurityUI();
+    }
+
+    function syncContactsFromDebts(debts) {
+      const seen = new Map();
+      debts.forEach(d => {
+        if (d.partyName && !seen.has(d.partyName)) {
+          seen.set(d.partyName, { id: 'c_' + d.id, name: d.partyName, phone: d.phone || '', category: d.category || 'Khách hàng' });
+        }
+      });
+      return Array.from(seen.values());
+    }
+
+    async function saveState() {
+      try {
+        const payload = { debts: state.debts, contacts: state.contacts, shopName: state.shopName };
+        if (state.pinEnabled && state.sessionKey && state.sessionSalt) {
+          const encryptedObj = await encryptPayload(payload, state.sessionKey, state.sessionSalt);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(encryptedObj));
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        }
+      } catch (e) { /* ignore storage errors */ }
+    }
+
+    function fmtVND(num) {
+      const val = Math.round(Number(num) || 0);
+      return val.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function getRemaining(d) {
+      return Math.max(0, (Number(d.principal) || 0) - (Number(d.paidAmount) || 0));
+    }
+
+    let pendingDebtProof = '';
+    let pendingPayProof = '';
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function daysDiff(dateStr) {
+      if (!dateStr) return null;
+      const t = new Date(TODAY + 'T00:00:00');
+      const d = new Date(dateStr + 'T00:00:00');
+      return Math.round((d - t) / (1000 * 60 * 60 * 24));
+    }
+
+    function getStatus(d) {
+      const rem = getRemaining(d);
+      if (rem <= 0) return 'paid';
+      const diff = daysDiff(d.dueDate);
+      if (diff === null) return 'active';
+      if (diff < 0) return 'overdue';
+      if (diff <= 7) return 'upcoming';
+      return 'active';
+    }
+
+    function statusBadge(status, dueDate) {
+      if (status === 'paid') {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Đã tất toán</span>';
+      }
+      const diff = daysDiff(dueDate);
+      if (diff === null) {
+        return '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">Không thời hạn</span>';
+      }
+      if (status === 'overdue') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">Quá hạn ${Math.abs(diff)} ngày</span>`;
+      }
+      if (status === 'upcoming') {
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Còn ${diff} ngày</span>`;
+      }
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">Còn ${diff} ngày</span>`;
+    }
+
+    function showToast(msg, tone = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const bg = tone === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+      el.className = `${bg} text-white text-sm px-4 py-2.5 rounded-xl shadow-lg pointer-events-auto transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Đã sao chép tin nhắn nhắc nợ!');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã sao chép tin nhắn nhắc nợ!');
+      } catch (e) {
+        showToast('Không thể sao chép tự động.', 'error');
+      }
+      ta.remove();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById('view-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('bg-blue-50', isActive);
+        btn.classList.toggle('text-blue-700', isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
+        btn.classList.toggle('hover:bg-slate-100', !isActive);
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'ledger') renderLedger();
+      if (tabName === 'planner') renderPlanner();
+    }
+
+    function renderDashboard() {
+      let totalRec = 0, countRec = 0;
+      let totalPay = 0, countPay = 0;
+      let alertCount = 0;
+
+      const statusTotals = { overdue: 0, upcoming: 0, active: 0, paid: 0 };
+
+      state.debts.forEach(d => {
+        const rem = getRemaining(d);
+        const st = getStatus(d);
+        if (d.type === 'receivable' && rem > 0) {
+          totalRec += rem;
+          countRec++;
+        }
+        if (d.type === 'payable' && rem > 0) {
+          totalPay += rem;
+          countPay++;
+        }
+        if (st === 'overdue' || st === 'upcoming') alertCount++;
+        statusTotals[st] += (st === 'paid' ? d.principal : rem);
+      });
+
+      const net = totalRec - totalPay;
+      document.getElementById('kpiReceivable').textContent = fmtVND(totalRec);
+      document.getElementById('kpiReceivableSub').textContent = `${countRec} khoản đang chờ thu`;
+      document.getElementById('kpiPayable').textContent = fmtVND(totalPay);
+      document.getElementById('kpiPayableSub').textContent = `${countPay} khoản đang trả`;
+
+      const netEl = document.getElementById('kpiNet');
+      netEl.textContent = (net >= 0 ? '+' : '') + fmtVND(net);
+      netEl.className = `mt-3 text-2xl font-bold tabular-nums ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpiNetSub').textContent = net >= 0 ? 'Dương dòng tiền công nợ' : 'Âm dòng tiền (ưu tiên trả nợ)';
+
+      document.getElementById('kpiAlert').textContent = `${alertCount} khoản`;
+
+      // Reminders list
+      const urgent = state.debts
+        .filter(d => getRemaining(d) > 0)
+        .sort((a, b) => {
+          if (!a.dueDate && !b.dueDate) return 0;
+          if (!a.dueDate) return 1;
+          if (!b.dueDate) return -1;
+          return new Date(a.dueDate) - new Date(b.dueDate);
+        })
+        .slice(0, 5);
+
+      const remList = document.getElementById('remindersList');
+      if (urgent.length === 0) {
+        remList.innerHTML = '<p class="py-6 text-center text-sm text-slate-500">Tuyệt vời! Bạn không có khoản nợ nào cần xử lý.</p>';
+      } else {
+        remList.innerHTML = urgent.map(d => {
+          const st = getStatus(d);
+          const rem = getRemaining(d);
+          const typeTag = d.type === 'receivable'
+            ? '<span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Phải thu</span>'
+            : '<span class="text-xs font-medium text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">Phải trả</span>';
+          const remindBtn = d.type === 'receivable'
+            ? `<button data-action="open-remind" data-id="${d.id}" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Ảnh nhắc nợ</button>`
+            : '';
+          return `
+            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-semibold text-slate-900 text-sm">${d.partyName}</span>
+                  ${typeTag}
+                  ${statusBadge(st, d.dueDate)}
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Hạn: <span class="font-medium text-slate-700">${d.dueDate || 'Không thời hạn'}</span> · Còn lại: <span class="font-semibold text-slate-900 tabular-nums">${fmtVND(rem)}</span></p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${d.phone ? `<a href="tel:${d.phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition">Gọi</a>` : ''}
+                ${remindBtn}
+                <button data-action="open-pay" data-id="${d.id}" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition">Ghi nhận trả/thu</button>
+                <button data-action="open-actions" data-id="${d.id}" type="button" class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">⋮</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Charts
+      const activeDebts = state.debts.filter(d => getRemaining(d) > 0).slice(0, 6);
+      const labels = activeDebts.map(d => d.partyName.length > 16 ? d.partyName.slice(0, 15) + '…' : d.partyName);
+      const remData = activeDebts.map(d => Math.round(getRemaining(d) / 1000000 * 10) / 10);
+      const paidData = activeDebts.map(d => Math.round(d.paidAmount / 1000000 * 10) / 10);
+
+      if (chartCashflow) chartCashflow.destroy();
+      chartCashflow = new Chart(document.getElementById('chartCashflow'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Còn lại (Triệu ₫)', data: remData, backgroundColor: '#2563eb', borderRadius: 6 },
+            { label: 'Đã thu/trả (Triệu ₫)', data: paidData, backgroundColor: '#10b981', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      if (chartStatus) chartStatus.destroy();
+      chartStatus = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Quá hạn', 'Sắp đến hạn', 'Đang theo dõi', 'Đã tất toán'],
+          datasets: [{
+            data: [
+              Math.round(statusTotals.overdue / 1000000),
+              Math.round(statusTotals.upcoming / 1000000),
+              Math.round(statusTotals.active / 1000000),
+              Math.round(statusTotals.paid / 1000000)
+            ],
+            backgroundColor: ['#e11d48', '#f59e0b', '#2563eb', '#10b981'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderLedger() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const fType = document.getElementById('filterType').value;
+      const fStatus = document.getElementById('filterStatus').value;
+      const sortBy = document.getElementById('sortBy').value;
+
+      let list = state.debts.filter(d => {
+        if (fType !== 'all' && d.type !== fType) return false;
+        if (fStatus !== 'all' && getStatus(d) !== fStatus) return false;
+        if (q) {
+          const hay = `${d.partyName} ${d.phone} ${d.note} ${d.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (Boolean(b.bookmarked) !== Boolean(a.bookmarked)) return b.bookmarked ? 1 : -1;
+        if (sortBy === 'remainingDesc') return getRemaining(b) - getRemaining(a);
+        if (sortBy === 'interestDesc') return (b.interestRate || 0) - (a.interestRate || 0);
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return new Date(a.dueDate) - new Date(b.dueDate);
+      });
+
+      const tbody = document.getElementById('ledgerBody');
+      const emptyEl = document.getElementById('ledgerEmpty');
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = list.map(d => {
+        const rem = getRemaining(d);
+        const st = getStatus(d);
+        const pct = d.principal > 0 ? Math.min(100, Math.round((d.paidAmount / d.principal) * 100)) : 100;
+        const typeLabel = d.type === 'receivable'
+          ? '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">Phải thu</span>'
+          : '<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-700">Phải trả</span>';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 pr-4">
+              <div class="flex items-center gap-1.5">
+                ${d.bookmarked ? '<span class="text-amber-500 font-bold" title="Đã ghim dấu trang">★</span>' : ''}
+                <span class="font-semibold text-slate-900">${d.partyName}</span>
+                ${(d.proofImage || (d.payments || []).some(p => p.proofImage)) ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700">Có ảnh</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 flex items-center gap-2">
+                <span>${d.category} · ${d.phone || 'Chưa có SĐT'}</span>
+                ${d.phone ? `<a href="tel:${d.phone.replace(/\s+/g, '')}" class="inline-flex items-center gap-0.5 text-blue-600 font-medium hover:underline">Gọi</a>` : ''}
+              </div>
+              <div class="w-32 h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+                <div class="h-full bg-blue-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3">${typeLabel}</td>
+            <td class="py-3.5 px-3 text-right tabular-nums text-slate-600">${fmtVND(d.principal)}</td>
+            <td class="py-3.5 px-3 text-right tabular-nums text-emerald-700 font-medium">${fmtVND(d.paidAmount)}</td>
+            <td class="py-3.5 px-3 text-right tabular-nums font-bold text-slate-900">${fmtVND(rem)}</td>
+            <td class="py-3.5 px-3 text-right tabular-nums text-slate-600">${d.interestRate || 0}%</td>
+            <td class="py-3.5 px-3">
+              <div class="text-xs font-medium text-slate-700 mb-1">${d.dueDate || 'Không thời hạn'}</div>
+              ${statusBadge(st, d.dueDate)}
+            </td>
+            <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                ${rem > 0 ? `<button data-action="open-pay" data-id="${d.id}" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100">Thu/Trả</button>` : ''}
+                <button data-action="open-actions" data-id="${d.id}" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200" title="Menu thao tác">⋮</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function simulatePayoff(payables, extraMonthly, snowflake, mode) {
+      let items = payables.map(d => ({
+        id: d.id,
+        name: d.partyName,
+        bal: getRemaining(d),
+        apr: Number(d.interestRate) || 0,
+        min: Number(d.minPayment) > 0 ? Number(d.minPayment) : Math.min(getRemaining(d), Math.max(100000, Math.round(getRemaining(d) * 0.05))),
+        rawMin: Number(d.minPayment) || 0,
+        paidOffMonth: null
+      })).filter(x => x.bal > 0);
+
+      if (items.length === 0) {
+        return { months: 0, totalInterest: 0, series: [0], order: [] };
+      }
+
+      const sortFn = (a, b) => {
+        if (mode === 'avalanche') return b.apr - a.apr || a.bal - b.bal;
+        if (mode === 'snowball') return a.bal - b.bal || b.apr - a.apr;
+        return 0;
+      };
+
+      // Apply one-time snowflake to top priority
+      if (snowflake > 0 && mode !== 'minimum') {
+        items.sort(sortFn);
+        let sf = snowflake;
+        for (const it of items) {
+          if (sf <= 0) break;
+          const cut = Math.min(it.bal, sf);
+          it.bal -= cut;
+          sf -= cut;
+          if (it.bal <= 0) it.paidOffMonth = 0;
+        }
+      }
+
+      const initialTotal = items.reduce((s, x) => s + x.bal, 0);
+      const series = [Math.round(initialTotal / 1000000 * 10) / 10];
+      let totalInterest = 0;
+      let month = 0;
+      const baseMonthlyBudget = items.reduce((s, x) => s + x.min, 0) + (mode === 'minimum' ? 0 : extraMonthly);
+
+      while (items.some(x => x.bal > 0.5) && month < 120) {
+        month++;
+        // Accrue monthly interest
+        for (const it of items) {
+          if (it.bal > 0) {
+            const intr = it.bal * (it.apr / 100 / 12);
+            it.bal += intr;
+            totalInterest += intr;
+          }
+        }
+
+        let budget = mode === 'minimum'
+          ? items.reduce((s, x) => s + (x.bal > 0 ? Math.min(x.bal, x.min) : 0), 0)
+          : baseMonthlyBudget;
+
+        // Pay minimums first
+        for (const it of items) {
+          if (it.bal > 0) {
+            const pay = Math.min(it.bal, it.min, budget);
+            it.bal -= pay;
+            budget -= pay;
+            if (it.bal <= 0.5 && it.paidOffMonth === null) {
+              it.bal = 0;
+              it.paidOffMonth = month;
+            }
+          }
+        }
+
+        // Snowball/Avalanche roll-over extra budget
+        if (budget > 0 && mode !== 'minimum') {
+          const active = items.filter(x => x.bal > 0).sort(sortFn);
+          for (const it of active) {
+            if (budget <= 0) break;
+            const extraPay = Math.min(it.bal, budget);
+            it.bal -= extraPay;
+            budget -= extraPay;
+            if (it.bal <= 0.5 && it.paidOffMonth === null) {
+              it.bal = 0;
+              it.paidOffMonth = month;
+            }
+          }
+        }
+
+        const remTotal = items.reduce((s, x) => s + x.bal, 0);
+        series.push(Math.round(remTotal / 1000000 * 10) / 10);
+      }
+
+      const ordered = [...items].sort((a, b) => (a.paidOffMonth ?? 999) - (b.paidOffMonth ?? 999));
+      return { months: month, totalInterest, series, order: ordered };
+    }
+
+    function renderPlanner() {
+      const extra = Math.max(0, Number(document.getElementById('inputExtraMonthly').value) || 0);
+      const snowflake = Math.max(0, Number(document.getElementById('inputSnowflake').value) || 0);
+      const strategy = document.getElementById('selectStrategy').value;
+
+      const payables = state.debts.filter(d => d.type === 'payable' && getRemaining(d) > 0);
+      const minSim = simulatePayoff(payables, 0, 0, 'minimum');
+      const avalSim = simulatePayoff(payables, extra, snowflake, 'avalanche');
+      const snowSim = simulatePayoff(payables, extra, snowflake, 'snowball');
+      const chosen = strategy === 'avalanche' ? avalSim : snowSim;
+
+      const freeDate = new Date(TODAY + 'T00:00:00');
+      freeDate.setMonth(freeDate.getMonth() + chosen.months);
+      const dateStr = payables.length === 0 ? 'Đã sạch nợ' : `Tháng ${freeDate.getMonth() + 1}/${freeDate.getFullYear()} (${chosen.months} tháng)`;
+
+      const monthsSaved = Math.max(0, minSim.months - chosen.months);
+      const interestSaved = Math.max(0, minSim.totalInterest - chosen.totalInterest);
+      const totalMin = payables.reduce((s, d) => s + (Number(d.minPayment) > 0 ? Number(d.minPayment) : Math.min(getRemaining(d), Math.max(100000, Math.round(getRemaining(d) * 0.05)))), 0);
+
+      document.getElementById('planDebtFreeDate').textContent = dateStr;
+      document.getElementById('planMonthsSaved').textContent = monthsSaved > 0 ? `Rút ngắn ${monthsSaved} tháng so với trả tối thiểu` : 'Đang ở mức trả tối thiểu';
+      document.getElementById('planTotalInterest').textContent = fmtVND(chosen.totalInterest);
+      document.getElementById('planInterestSaved').textContent = interestSaved > 0 ? `Tiết kiệm ${fmtVND(interestSaved)} tiền lãi` : 'Tăng ngân sách thêm để tiết kiệm lãi';
+      document.getElementById('planMonthlyTotal').textContent = fmtVND(totalMin + extra);
+
+      const diffInterest = Math.abs(snowSim.totalInterest - avalSim.totalInterest);
+      document.getElementById('planMethodDiff').textContent = avalSim.totalInterest <= snowSim.totalInterest
+        ? `Avalanche lợi hơn ${fmtVND(diffInterest)}`
+        : `Snowball lợi hơn ${fmtVND(diffInterest)}`;
+      document.getElementById('planMethodHint').textContent = `Snowball: ${snowSim.months} tháng · Avalanche: ${avalSim.months} tháng`;
+
+      const maxLen = Math.max(minSim.series.length, avalSim.series.length, snowSim.series.length);
+      const labels = Array.from({ length: maxLen }, (_, i) => `T${i}`);
+
+      if (chartPayoff) chartPayoff.destroy();
+      chartPayoff = new Chart(document.getElementById('chartPayoff'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Chỉ trả tối thiểu (Triệu ₫)', data: minSim.series, borderColor: '#94a3b8', borderDash: [5, 5], tension: 0.25, pointRadius: 0 },
+            { label: 'Snowball (Triệu ₫)', data: snowSim.series, borderColor: '#059669', tension: 0.25, pointRadius: 0 },
+            { label: 'Avalanche (Triệu ₫)', data: avalSim.series, borderColor: '#2563eb', tension: 0.25, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const orderBody = document.getElementById('plannerOrderBody');
+      if (chosen.order.length === 0) {
+        orderBody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Không có khoản phải trả nào đang còn dư nợ.</td></tr>';
+      } else {
+        orderBody.innerHTML = chosen.order.map((it, idx) => {
+          const orig = payables.find(p => p.id === it.id);
+          return `
+            <tr>
+              <td class="py-3 pr-4 font-bold text-blue-700">#${idx + 1}</td>
+              <td class="py-3 px-3 font-medium text-slate-900">${it.name}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${fmtVND(orig ? getRemaining(orig) : 0)}</td>
+              <td class="py-3 px-3 text-right tabular-nums">${it.apr}%</td>
+              <td class="py-3 px-3 text-right tabular-nums">${it.rawMin > 0 ? fmtVND(it.rawMin) : '<span class="text-slate-400">Không cố định</span>'}</td>
+              <td class="py-3 pl-3 text-right font-semibold text-emerald-700 tabular-nums">${it.paidOffMonth !== null ? it.paidOffMonth + ' tháng' : '> 120 tháng'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openPayModal(debtId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      const rem = getRemaining(d);
+      document.getElementById('pDebtId').value = d.id;
+      document.getElementById('pAmount').value = rem;
+      document.getElementById('pAmount').max = rem;
+      document.getElementById('pDate').value = TODAY;
+      document.getElementById('pNote').value = '';
+      pendingPayProof = '';
+      document.getElementById('pProofInput').value = '';
+      document.getElementById('pProofPreviewWrap').classList.add('hidden');
+      document.getElementById('pProofClear').classList.add('hidden');
+      document.getElementById('payDebtSummary').innerHTML = `
+        <div class="font-semibold text-slate-900">${d.partyName}</div>
+        <div class="text-xs text-slate-600 mt-1">Số dư còn lại: <strong class="text-slate-900">${fmtVND(rem)}</strong></div>
+      `;
+      openModal('modalPay');
+    }
+
+    function openDetailModal(debtId) {
+      const d = state.debts.find(x => x.id === debtId);
+      if (!d) return;
+      const rem = getRemaining(d);
+      document.getElementById('detailTitle').textContent = `Đối soát: ${d.partyName}`;
+      const payRows = (d.payments || []).length === 0
+        ? '<p class="text-slate-500 text-xs">Chưa có lịch sử giao dịch nào.</p>'
+        : d.payments.map((p, idx) => `
+            <div class="flex items-start justify-between gap-3 py-2.5 border-b border-slate-100 last:border-0">
+              <div class="min-w-0">
+                <div class="font-medium text-slate-800">${p.method} · ${p.date}</div>
+                <div class="text-xs text-slate-500">${p.note || 'Không có ghi chú'}</div>
+                ${p.proofImage ? `<button data-action="view-proof" data-debt-id="${d.id}" data-pay-idx="${idx}" type="button" class="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline"><img src="${p.proofImage}" alt="Bằng chứng trả nợ" class="w-10 h-10 rounded-lg object-cover border border-slate-200" /><span>Xem ảnh bằng chứng</span></button>` : ''}
+              </div>
+              <div class="font-semibold text-emerald-700 tabular-nums shrink-0">+${fmtVND(p.amount)}</div>
+            </div>
+          `).join('');
+
+      document.getElementById('detailContent').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div><span class="text-xs text-slate-500">Nợ gốc:</span><div class="font-semibold tabular-nums">${fmtVND(d.principal)}</div></div>
+          <div><span class="text-xs text-slate-500">Còn lại:</span><div class="font-bold text-blue-700 tabular-nums">${fmtVND(rem)}</div></div>
+          <div><span class="text-xs text-slate-500">Hạn thanh toán:</span><div class="font-medium">${d.dueDate || 'Không thời hạn'}</div></div>
+          <div><span class="text-xs text-slate-500">Trả tối thiểu/tháng:</span><div class="font-medium tabular-nums">${d.minPayment > 0 ? fmtVND(d.minPayment) : 'Không cố định'}</div></div>
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Ghi chú &amp; Bằng chứng ghi nợ</div>
+          <p class="text-slate-700">${d.note || 'Không có'}</p>
+          ${d.proofImage ? `<button data-action="view-proof" data-debt-id="${d.id}" type="button" class="mt-2 inline-flex flex-col items-start gap-1 text-xs font-medium text-blue-600 hover:underline"><img src="${d.proofImage}" alt="Bằng chứng ghi nợ" class="max-h-40 rounded-xl border border-slate-200 object-contain" /><span>Bấm để phóng to ảnh bằng chứng</span></button>` : ''}
+        </div>
+        <div>
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Lịch sử thanh toán (${(d.payments || []).length} lần)</div>
+          <div class="divide-y divide-slate-100">${payRows}</div>
+        </div>
+      `;
+      openModal('modalDetail');
+    }
+
+    function exportCSV() {
+      const headers = ['ID', 'Loai', 'DoiTac', 'SDT', 'Nhom', 'NoGoc', 'DaThanhToan', 'ConLai', 'LaiSuat', 'HanThanhToan', 'TrangThai', 'GhiChu'];
+      const rows = state.debts.map(d => [
+        d.id,
+        d.type === 'receivable' ? 'PhaiThu' : 'PhaiTra',
+        `"${(d.partyName || '').replace(/"/g, '""')}"`,
+        `"${d.phone || ''}"`,
+        `"${d.category || ''}"`,
+        d.principal,
+        d.paidAmount,
+        getRemaining(d),
+        d.interestRate || 0,
+        d.dueDate,
+        getStatus(d),
+        `"${(d.note || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `so-cong-no-${TODAY}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất báo cáo CSV!');
+    }
+
+    function backupJSON() {
+      const blob = new Blob([JSON.stringify({ debts: state.debts }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sono365-backup-${TODAY}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống bản sao lưu JSON!');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function populateQuickContactSelect() {
+        const sel = document.getElementById('fQuickContact');
+        sel.innerHTML = '<option value="">-- Chọn nhanh từ Danh bạ đã lưu --</option>' +
+          state.contacts.map(c => `<option value="${c.id}">${c.name}${c.phone ? ' (' + c.phone + ')' : ''}</option>`).join('');
+      }
+
+      function openAddOrEditDebt(debtId = '') {
+        populateQuickContactSelect();
+        document.getElementById('fEditId').value = debtId;
+        pendingDebtProof = '';
+        document.getElementById('fProofInput').value = '';
+        document.getElementById('fProofPreviewWrap').classList.add('hidden');
+        document.getElementById('fProofClear').classList.add('hidden');
+
+        if (debtId) {
+          const d = state.debts.find(x => x.id === debtId);
+          if (!d) return;
+          document.getElementById('addDebtModalTitle').textContent = 'Chỉnh sửa tài khoản công nợ';
+          document.getElementById('quickContactWrap').classList.add('hidden');
+          document.getElementById('fType').value = d.type;
+          document.getElementById('fCategory').value = d.category;
+          document.getElementById('fParty').value = d.partyName;
+          document.getElementById('fPhone').value = d.phone || '';
+          document.getElementById('fPrincipal').value = d.principal;
+          document.getElementById('fInterest').value = d.interestRate || 0;
+          document.getElementById('fMinPay').value = d.minPayment > 0 ? d.minPayment : '';
+          document.getElementById('fStartDate').value = d.startDate || TODAY;
+          document.getElementById('fDueDate').value = d.dueDate || '';
+          document.getElementById('fNote').value = d.note || '';
+          if (d.proofImage) {
+            pendingDebtProof = d.proofImage;
+            document.getElementById('fProofPreview').src = d.proofImage;
+            document.getElementById('fProofPreviewWrap').classList.remove('hidden');
+            document.getElementById('fProofClear').classList.remove('hidden');
+          }
+        } else {
+          document.getElementById('addDebtModalTitle').textContent = 'Thêm khoản công nợ mới';
+          document.getElementById('quickContactWrap').classList.remove('hidden');
+          document.getElementById('formAddDebt').reset();
+          document.getElementById('fStartDate').value = TODAY;
+          document.getElementById('fDueDate').value = '';
+          document.getElementById('fMinPay').value = '';
+        }
+        openModal('modalAddDebt');
+      }
+
+      document.getElementById('btnAddDebt').addEventListener('click', () => openAddOrEditDebt(''));
+
+      document.getElementById('fQuickContact').addEventListener('change', e => {
+        const c = state.contacts.find(x => x.id === e.target.value);
+        if (!c) return;
+        document.getElementById('fParty').value = c.name;
+        document.getElementById('fPhone').value = c.phone || '';
+        if (c.category) document.getElementById('fCategory').value = c.category;
+      });
+
+      function openActionSheet(debtId) {
+        const d = state.debts.find(x => x.id === debtId);
+        if (!d) return;
+        activeActionDebtId = debtId;
+        const rem = getRemaining(d);
+        const st = getStatus(d);
+        document.getElementById('asAvatar').textContent = (d.partyName || '?').trim().charAt(0).toUpperCase();
+        document.getElementById('asName').textContent = d.partyName;
+        document.getElementById('asPhone').textContent = d.phone || 'Chưa có số điện thoại';
+        document.getElementById('asAmount').textContent = (d.type === 'payable' ? '-' : '+') + fmtVND(rem);
+        document.getElementById('asAmount').className = `font-bold text-sm tabular-nums ${d.type === 'payable' ? 'text-rose-600' : 'text-emerald-600'}`;
+        document.getElementById('asStatus').textContent = st === 'overdue' ? 'Quá hạn' : (st === 'upcoming' ? 'Đến hạn' : (st === 'paid' ? 'Đã tất toán' : 'Đang theo dõi'));
+
+        const callLink = document.getElementById('asBtnCall');
+        if (d.phone) {
+          callLink.href = 'tel:' + d.phone.replace(/\s+/g, '');
+          document.getElementById('asCallLabel').textContent = `Gọi (${d.phone})`;
+        } else {
+          callLink.href = '#';
+          document.getElementById('asCallLabel').textContent = 'Gọi (Chưa có SĐT)';
+        }
+        document.getElementById('asBookmarkLabel').textContent = d.bookmarked ? 'Bỏ dấu trang' : 'Dấu trang (Ghim lên đầu)';
+        document.getElementById('asBtnSettle').classList.toggle('hidden', rem <= 0);
+        document.getElementById('asBtnAddTx').classList.toggle('hidden', rem <= 0);
+        openModal('modalActionSheet');
+      }
+
+      document.getElementById('asBtnCall').addEventListener('click', e => {
+        const d = state.debts.find(x => x.id === activeActionDebtId);
+        if (!d || !d.phone) {
+          e.preventDefault();
+          showToast('Khách hàng này chưa có số điện thoại.', 'error');
+        }
+      });
+      document.getElementById('asBtnAddTx').addEventListener('click', () => {
+        closeModal('modalActionSheet');
+        openPayModal(activeActionDebtId);
+      });
+      document.getElementById('asBtnSettle').addEventListener('click', () => {
+        const d = state.debts.find(x => x.id === activeActionDebtId);
+        if (!d) return;
+        const rem = getRemaining(d);
+        if (rem <= 0) return;
+        d.paidAmount += rem;
+        d.payments = d.payments || [];
+        d.payments.unshift({ id: 'p' + Date.now(), date: TODAY, amount: rem, method: 'Chuyển khoản', note: 'Tất toán toàn bộ', proofImage: '' });
+        saveState();
+        closeModal('modalActionSheet');
+        switchTab(state.activeTab);
+        showToast(`Đã tất toán ${fmtVND(rem)} cho ${d.partyName}!`);
+      });
+      let currentRemindText = '';
+      let currentRemindDataUrl = '';
+      let currentRemindSlug = 'nhac-no';
+      let currentRemindDebtId = null;
+      let currentRemindPhone = '';
+
+      function fmtDateDMY(iso) {
+        if (!iso || !iso.includes('-')) return iso || TODAY.split('-').reverse().join('/');
+        const parts = iso.split('-');
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function wrapCanvasLines(ctx, text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function openRemindImageModal(debtId) {
+        const target = state.debts.find(x => x.id === debtId);
+        if (!target) return;
+        currentRemindDebtId = debtId;
+        const shopInput = document.getElementById('remindShopNameInput');
+        if (document.activeElement !== shopInput) {
+          shopInput.value = state.shopName || 'Tạp hóa Minh Anh';
+        }
+
+        const bills = state.debts.filter(d =>
+          d.partyName === target.partyName && d.type === target.type && getRemaining(d) > 0
+        );
+        const list = bills.length > 0 ? bills : [target];
+        const totalRem = list.reduce((s, d) => s + getRemaining(d), 0);
+
+        const greeting = `Chào ${target.partyName}, mình xin phép thông báo khoản công nợ còn lại tổng là ${fmtVND(totalRem)}`;
+        const billLines = list.map((b, idx) => {
+          const noteTxt = b.note ? b.note : 'Không có ghi chú';
+          const dateTxt = fmtDateDMY(b.startDate || TODAY);
+          return `- Bill ${idx + 1}: ${fmtVND(getRemaining(b)).replace(' ₫', ' đ')} - lập ngày ${dateTxt} - Ghi chú: ${noteTxt}`;
+        });
+        const closing = 'Cảm ơn anh/chị đã hỗ trợ đối soát!';
+        currentRemindText = [greeting, ...billLines, closing].join('\n');
+        currentRemindSlug = (target.partyName || 'khach-hang').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'nhac-no';
+
+        // Draw high-res PNG card on Canvas
+        const W = 960;
+        const padX = 56;
+        const maxTextW = W - padX * 2 - 40;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        ctx.font = '600 26px Inter, sans-serif';
+        const greetWrapped = wrapCanvasLines(ctx, greeting, W - padX * 2);
+
+        ctx.font = '400 22px Inter, sans-serif';
+        const billWrappedList = billLines.map(line => wrapCanvasLines(ctx, line, maxTextW));
+        const totalBillLines = billWrappedList.reduce((s, arr) => s + arr.length, 0);
+
+        const billsBoxH = 36 + totalBillLines * 34 + (billWrappedList.length - 1) * 14;
+        const H = 175 + greetWrapped.length * 36 + 24 + billsBoxH + 115;
+
+        canvas.width = W;
+        canvas.height = H;
+
+        // Background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        // Top accent bar
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(0, 0, W, 12);
+
+        // Header shop/business name & date
+        const issuerName = (state.shopName || '').trim() || 'Tạp hóa Minh Anh';
+        ctx.fillStyle = '#1E40AF';
+        ctx.font = '700 26px Inter, sans-serif';
+        ctx.fillText(issuerName, padX, 68);
+
+        ctx.fillStyle = '#64748B';
+        ctx.font = '500 18px Inter, sans-serif';
+        const dateLabel = `Ngày lập: ${fmtDateDMY(TODAY)}`;
+        const dW = ctx.measureText(dateLabel).width;
+        ctx.fillText(dateLabel, W - padX - dW, 68);
+
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padX, 94);
+        ctx.lineTo(W - padX, 94);
+        ctx.stroke();
+
+        // Title tag
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 28px Inter, sans-serif';
+        ctx.fillText('THÔNG BÁO ĐỐI SOÁT CÔNG NỢ', padX, 140);
+
+        // Greeting
+        let y = 186;
+        ctx.fillStyle = '#1E293B';
+        ctx.font = '600 24px Inter, sans-serif';
+        greetWrapped.forEach(l => {
+          ctx.fillText(l, padX, y);
+          y += 36;
+        });
+
+        // Bills box
+        y += 14;
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(padX, y, W - padX * 2, billsBoxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        let by = y + 40;
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '400 22px Inter, sans-serif';
+        billWrappedList.forEach((lines, bi) => {
+          lines.forEach(l => {
+            ctx.fillText(l, padX + 24, by);
+            by += 34;
+          });
+          if (bi < billWrappedList.length - 1) by += 14;
+        });
+
+        // Closing
+        y += billsBoxH + 46;
+        ctx.fillStyle = '#1E40AF';
+        ctx.font = '600 23px Inter, sans-serif';
+        ctx.fillText(closing, padX, y);
+
+        currentRemindDataUrl = canvas.toDataURL('image/png');
+        currentRemindPhone = (target.phone || '').replace(/\s+/g, '');
+        const fullShareText = `${issuerName}\n${currentRemindText}`;
+        const smsLink = document.getElementById('btnShareSms');
+        smsLink.href = currentRemindPhone
+          ? `sms:${currentRemindPhone}?body=${encodeURIComponent(fullShareText)}`
+          : '#';
+        document.getElementById('smsBtnLabel').textContent = currentRemindPhone
+          ? `Gửi SMS (${target.phone})`
+          : 'Gửi SMS (Chưa có SĐT)';
+
+        document.getElementById('btnShareEmail').href = `mailto:?subject=${encodeURIComponent(issuerName + ' - Thông báo đối soát công nợ')}&body=${encodeURIComponent(fullShareText)}`;
+        document.getElementById('btnShareTele').href = `https://t.me/share/url?url=${encodeURIComponent(location.origin + location.pathname)}&text=${encodeURIComponent(fullShareText)}`;
+
+        document.getElementById('remindCardImg').src = currentRemindDataUrl;
+        openModal('modalRemindCard');
+      }
+
+      document.getElementById('remindShopNameInput').addEventListener('input', e => {
+        state.shopName = e.target.value;
+        saveState();
+        if (currentRemindDebtId) openRemindImageModal(currentRemindDebtId);
+      });
+
+      document.getElementById('asBtnRemind').addEventListener('click', () => {
+        closeModal('modalActionSheet');
+        openRemindImageModal(activeActionDebtId);
+      });
+
+      document.getElementById('btnShareSms').addEventListener('click', e => {
+        if (!currentRemindPhone) {
+          e.preventDefault();
+          showToast('Khách hàng này chưa có số điện thoại để gửi SMS.', 'error');
+        }
+      });
+
+      document.getElementById('btnNativeShare').addEventListener('click', async () => {
+        const issuerName = (state.shopName || '').trim() || 'Tạp hóa Minh Anh';
+        const fullShareText = `${issuerName}\n${currentRemindText}`;
+        if (navigator.share) {
+          try {
+            const res = await fetch(currentRemindDataUrl);
+            const blob = await res.blob();
+            const file = new File([blob], `nhac-no-${currentRemindSlug}.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: `${issuerName} - Nhắc nợ`,
+                text: fullShareText,
+                files: [file]
+              });
+              return;
+            }
+            await navigator.share({ title: `${issuerName} - Nhắc nợ`, text: fullShareText });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        copyText(fullShareText);
+        showToast('Trình duyệt máy tính không hỗ trợ mở menu App — đã sao chép nội dung, bạn hãy bấm Tải .PNG để gửi nhé!');
+      });
+
+      document.getElementById('btnCopyRemindText').addEventListener('click', () => {
+        const issuerName = (state.shopName || '').trim() || 'Tạp hóa Minh Anh';
+        copyText(`${issuerName}\n${currentRemindText}`);
+      });
+
+      document.getElementById('btnDownloadRemindImg').addEventListener('click', () => {
+        if (!currentRemindDataUrl) return;
+        const a = document.createElement('a');
+        a.href = currentRemindDataUrl;
+        a.download = `nhac-no-${currentRemindSlug}-${TODAY}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Đã tải ảnh nhắc nợ (.PNG)!');
+      });
+
+      document.getElementById('btnCopyRemindImg').addEventListener('click', async () => {
+        if (!currentRemindDataUrl) return;
+        try {
+          const res = await fetch(currentRemindDataUrl);
+          const blob = await res.blob();
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('Đã sao chép ảnh nhắc nợ vào bộ nhớ tạm!');
+            return;
+          }
+        } catch (err) { /* fallback below */ }
+        showToast('Trình duyệt chặn sao chép ảnh trực tiếp — bạn hãy bấm Tải ảnh (.PNG) nhé.', 'error');
+      });
+      document.getElementById('asBtnBookmark').addEventListener('click', () => {
+        const d = state.debts.find(x => x.id === activeActionDebtId);
+        if (!d) return;
+        d.bookmarked = !d.bookmarked;
+        saveState();
+        closeModal('modalActionSheet');
+        switchTab(state.activeTab);
+        showToast(d.bookmarked ? 'Đã ghim dấu trang!' : 'Đã bỏ dấu trang.');
+      });
+      document.getElementById('asBtnDetail').addEventListener('click', () => {
+        closeModal('modalActionSheet');
+        openDetailModal(activeActionDebtId);
+      });
+      document.getElementById('asBtnEdit').addEventListener('click', () => {
+        closeModal('modalActionSheet');
+        openAddOrEditDebt(activeActionDebtId);
+      });
+      document.getElementById('asBtnDelete').addEventListener('click', () => {
+        state.debts = state.debts.filter(x => x.id !== activeActionDebtId);
+        saveState();
+        closeModal('modalActionSheet');
+        switchTab(state.activeTab);
+        showToast('Đã xóa tài khoản công nợ.');
+      });
+
+      function renderImportedContactsPreview() {
+        const wrap = document.getElementById('importedPreviewList');
+        const btnSave = document.getElementById('btnConfirmImportContacts');
+        if (parsedContactsBuffer.length === 0) {
+          wrap.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Chưa có liên hệ nào được chọn. Hãy mở danh bạ hoặc tải file <code>.vcf</code> (xuất từ iPhone/Android/Google Contacts).</div>';
+          btnSave.disabled = true;
+          return;
+        }
+        btnSave.disabled = false;
+        wrap.innerHTML = parsedContactsBuffer.map((c, idx) => `
+          <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-slate-50 cursor-pointer">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" data-import-idx="${idx}" ${c.selected ? 'checked' : ''} class="rounded border-slate-300 text-blue-600" />
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 truncate">${c.name}</div>
+                <div class="text-xs text-slate-500 truncate">${c.phone || 'Không có SĐT'}</div>
+              </div>
+            </div>
+          </label>
+        `).join('');
+      }
+
+      function parseVcfContacts(text) {
+        const cards = text.split(/BEGIN:VCARD/i).slice(1);
+        const out = [];
+        cards.forEach(card => {
+          const fnMatch = card.match(/FN[^:]*:(.+)/i);
+          const telMatch = card.match(/TEL[^:]*:([+0-9\s()-]+)/i);
+          const name = fnMatch ? fnMatch[1].trim() : '';
+          const phone = telMatch ? telMatch[1].trim() : '';
+          if (name || phone) out.push({ name: name || phone, phone, selected: true });
+        });
+        return out;
+      }
+
+      function parseCsvContacts(text) {
+        const lines = text.split(/\r?\n/).filter(l => l.trim());
+        const out = [];
+        lines.forEach((line, idx) => {
+          const parts = line.split(',').map(p => p.replace(/^"|"$/g, '').trim());
+          if (idx === 0 && /name|ten|họ/i.test(parts[0] || '')) return;
+          if (parts[0] || parts[1]) {
+            out.push({ name: parts[0] || parts[1], phone: parts[1] || '', selected: true });
+          }
+        });
+        return out;
+      }
+
+      function openImportContactsModal() {
+        parsedContactsBuffer = [];
+        document.getElementById('contactImportNotice').classList.add('hidden');
+        document.getElementById('inputContactFile').value = '';
+        renderImportedContactsPreview();
+        openModal('modalImportContacts');
+      }
+
+      document.getElementById('btnOpenImportContacts').addEventListener('click', openImportContactsModal);
+      document.getElementById('btnQuickImportInModal').addEventListener('click', () => {
+        closeModal('modalAddDebt');
+        openImportContactsModal();
+      });
+
+      document.getElementById('btnNativeContactPicker').addEventListener('click', async () => {
+        const notice = document.getElementById('contactImportNotice');
+        if (!('contacts' in navigator && 'ContactsManager' in window)) {
+          notice.textContent = 'Trình duyệt trên máy tính/iOS hiện tại chưa hỗ trợ mở trực tiếp Danh bạ hệ thống. Bạn hãy xuất danh bạ ra file .VCF (trên iPhone/Google Contacts) rồi bấm "Tải file .VCF / .CSV" bên cạnh nhé!';
+          notice.classList.remove('hidden');
+          return;
+        }
+        try {
+          const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: true });
+          parsedContactsBuffer = contacts.map(c => ({
+            name: (c.name && c.name[0]) || 'Khách hàng',
+            phone: (c.tel && c.tel[0]) || '',
+            selected: true
+          }));
+          notice.classList.add('hidden');
+          renderImportedContactsPreview();
+        } catch (err) {
+          notice.textContent = 'Không thể truy cập danh bạ hoặc bạn đã hủy chọn.';
+          notice.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('inputContactFile').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const content = ev.target.result || '';
+          parsedContactsBuffer = file.name.toLowerCase().endsWith('.vcf')
+            ? parseVcfContacts(content)
+            : parseCsvContacts(content);
+          document.getElementById('contactImportNotice').classList.add('hidden');
+          renderImportedContactsPreview();
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('importedPreviewList').addEventListener('change', e => {
+        const idx = e.target.dataset.importIdx;
+        if (idx !== undefined && parsedContactsBuffer[Number(idx)]) {
+          parsedContactsBuffer[Number(idx)].selected = e.target.checked;
+        }
+      });
+
+      document.getElementById('btnConfirmImportContacts').addEventListener('click', () => {
+        const chosen = parsedContactsBuffer.filter(c => c.selected);
+        if (chosen.length === 0) return;
+        const defType = document.getElementById('importDefaultType').value;
+        const cat = defType === 'receivable' ? 'Khách hàng' : 'Nhà cung cấp';
+        let added = 0;
+        chosen.forEach((c, i) => {
+          if (!state.contacts.some(x => x.name === c.name && x.phone === c.phone)) {
+            state.contacts.unshift({ id: 'c_' + Date.now() + '_' + i, name: c.name, phone: c.phone, category: cat });
+          }
+          if (!state.debts.some(d => d.partyName === c.name && d.phone === c.phone)) {
+            state.debts.unshift({
+              id: 'd_' + Date.now() + '_' + i,
+              type: defType,
+              category: cat,
+              partyName: c.name,
+              phone: c.phone,
+              principal: 0,
+              paidAmount: 0,
+              interestRate: 0,
+              minPayment: 0,
+              startDate: TODAY,
+              dueDate: '',
+              note: 'Nhập nhanh từ danh bạ',
+              proofImage: '',
+              payments: []
+            });
+            added++;
+          }
+        });
+        saveState();
+        closeModal('modalImportContacts');
+        switchTab('ledger');
+        showToast(`Đã lưu ${chosen.length} liên hệ (${added} khách mới vào sổ công nợ)!`);
+      });
+
+      document.getElementById('fProofInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, dataUrl => {
+          pendingDebtProof = dataUrl;
+          document.getElementById('fProofPreview').src = dataUrl;
+          document.getElementById('fProofPreviewWrap').classList.remove('hidden');
+          document.getElementById('fProofClear').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('fProofClear').addEventListener('click', () => {
+        pendingDebtProof = '';
+        document.getElementById('fProofInput').value = '';
+        document.getElementById('fProofPreviewWrap').classList.add('hidden');
+        document.getElementById('fProofClear').classList.add('hidden');
+      });
+
+      document.getElementById('pProofInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImageFile(file, dataUrl => {
+          pendingPayProof = dataUrl;
+          document.getElementById('pProofPreview').src = dataUrl;
+          document.getElementById('pProofPreviewWrap').classList.remove('hidden');
+          document.getElementById('pProofClear').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('pProofClear').addEventListener('click', () => {
+        pendingPayProof = '';
+        document.getElementById('pProofInput').value = '';
+        document.getElementById('pProofPreviewWrap').classList.add('hidden');
+        document.getElementById('pProofClear').classList.add('hidden');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      document.getElementById('formAddDebt').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('fEditId').value;
+        const partyName = document.getElementById('fParty').value.trim();
+        const phone = document.getElementById('fPhone').value.trim();
+        const category = document.getElementById('fCategory').value;
+
+        if (partyName && !state.contacts.some(c => c.name === partyName)) {
+          state.contacts.unshift({ id: 'c_' + Date.now(), name: partyName, phone, category });
+        }
+
+        if (editId) {
+          const d = state.debts.find(x => x.id === editId);
+          if (d) {
+            d.type = document.getElementById('fType').value;
+            d.category = category;
+            d.partyName = partyName;
+            d.phone = phone;
+            d.principal = Number(document.getElementById('fPrincipal').value) || 0;
+            d.interestRate = Number(document.getElementById('fInterest').value) || 0;
+            d.minPayment = Number(document.getElementById('fMinPay').value) || 0;
+            d.startDate = document.getElementById('fStartDate').value;
+            d.dueDate = document.getElementById('fDueDate').value || '';
+            d.note = document.getElementById('fNote').value.trim();
+            d.proofImage = pendingDebtProof || '';
+          }
+          showToast('Đã cập nhật thông tin tài khoản!');
+        } else {
+          const newDebt = {
+            id: 'd' + Date.now(),
+            type: document.getElementById('fType').value,
+            category,
+            partyName,
+            phone,
+            principal: Number(document.getElementById('fPrincipal').value) || 0,
+            paidAmount: 0,
+            interestRate: Number(document.getElementById('fInterest').value) || 0,
+            minPayment: Number(document.getElementById('fMinPay').value) || 0,
+            startDate: document.getElementById('fStartDate').value,
+            dueDate: document.getElementById('fDueDate').value || '',
+            note: document.getElementById('fNote').value.trim(),
+            proofImage: pendingDebtProof || '',
+            payments: []
+          };
+          state.debts.unshift(newDebt);
+          showToast('Đã thêm khoản công nợ mới!');
+        }
+        saveState();
+        closeModal('modalAddDebt');
+        e.target.reset();
+        switchTab(state.activeTab);
+      });
+
+      document.getElementById('formPay').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('pDebtId').value;
+        const d = state.debts.find(x => x.id === id);
+        if (!d) return;
+        const rem = getRemaining(d);
+        const amt = Math.min(rem, Math.max(0, Number(document.getElementById('pAmount').value) || 0));
+        if (amt <= 0) return;
+
+        d.paidAmount += amt;
+        d.payments = d.payments || [];
+        d.payments.unshift({
+          id: 'p' + Date.now(),
+          date: document.getElementById('pDate').value,
+          amount: amt,
+          method: document.getElementById('pMethod').value,
+          note: document.getElementById('pNote').value.trim(),
+          proofImage: pendingPayProof || ''
+        });
+        saveState();
+        closeModal('modalPay');
+        switchTab(state.activeTab);
+        showToast(`Đã ghi nhận ${fmtVND(amt)}!`);
+      });
+
+      // Delegated actions for dynamic rows
+      document.body.addEventListener('click', e => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        if (action === 'open-pay') openPayModal(id);
+        if (action === 'open-detail') openDetailModal(id);
+        if (action === 'open-actions') openActionSheet(id);
+        if (action === 'delete-debt') {
+          state.debts = state.debts.filter(x => x.id !== id);
+          saveState();
+          switchTab(state.activeTab);
+          showToast('Đã xóa khoản công nợ.');
+        }
+        if (action === 'open-remind' || action === 'copy-remind') {
+          openRemindImageModal(id);
+        }
+        if (action === 'view-proof') {
+          const d = state.debts.find(x => x.id === btn.dataset.debtId);
+          if (!d) return;
+          let src = d.proofImage || '';
+          let cap = `Bằng chứng ghi nợ: ${d.partyName}`;
+          if (btn.dataset.payIdx !== undefined) {
+            const p = (d.payments || [])[Number(btn.dataset.payIdx)];
+            if (p && p.proofImage) {
+              src = p.proofImage;
+              cap = `Bằng chứng thanh toán (${p.date}): ${fmtVND(p.amount)}`;
+            }
+          }
+          if (src) {
+            document.getElementById('imgPreviewFull').src = src;
+            document.getElementById('imgPreviewCaption').textContent = cap;
+            openModal('modalImagePreview');
+          }
+        }
+      });
+
+      ['searchInput', 'filterType', 'filterStatus', 'sortBy'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderLedger);
+        document.getElementById(id).addEventListener('change', renderLedger);
+      });
+
+      ['inputExtraMonthly', 'inputSnowflake', 'selectStrategy'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderPlanner);
+        document.getElementById(id).addEventListener('change', renderPlanner);
+      });
+
+      function openSecurityModal() {
+        document.getElementById('secError').classList.add('hidden');
+        document.getElementById('secCurrentPin').value = '';
+        document.getElementById('secNewPin').value = '';
+        document.getElementById('secConfirmPin').value = '';
+        if (state.pinEnabled) {
+          document.getElementById('secModalTitle').textContent = 'Quản lý mã PIN & Mã hóa';
+          document.getElementById('secCurrentWrap').classList.remove('hidden');
+          document.getElementById('secNewLabel').textContent = 'Mã PIN mới (4–6 chữ số) *';
+          document.getElementById('btnDisablePin').classList.remove('hidden');
+        } else {
+          document.getElementById('secModalTitle').textContent = 'Thiết lập mã PIN bảo mật';
+          document.getElementById('secCurrentWrap').classList.add('hidden');
+          document.getElementById('secNewLabel').textContent = 'Mã PIN mới (4–6 chữ số) *';
+          document.getElementById('btnDisablePin').classList.add('hidden');
+        }
+        openModal('modalSecurity');
+      }
+
+      document.getElementById('btnSecurityModal').addEventListener('click', openSecurityModal);
+      document.getElementById('btnSettingsSecurity').addEventListener('click', openSecurityModal);
+
+      document.getElementById('btnQuickLock').addEventListener('click', () => {
+        if (!state.pinEnabled) return;
+        state.sessionKey = null;
+        state.sessionSalt = null;
+        state.debts = [];
+        document.getElementById('unlockPinInput').value = '';
+        document.getElementById('unlockError').classList.add('hidden');
+        document.getElementById('forgotConfirmBox').classList.add('hidden');
+        document.getElementById('lockOverlay').classList.remove('hidden');
+        renderDashboard();
+      });
+
+      document.getElementById('formSecurity').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errEl = document.getElementById('secError');
+        errEl.classList.add('hidden');
+
+        if (!window.crypto || !window.crypto.subtle) {
+          errEl.textContent = 'Trình duyệt không hỗ trợ Web Crypto API (AES-GCM).';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const currentPin = document.getElementById('secCurrentPin').value.trim();
+        const newPin = document.getElementById('secNewPin').value.trim();
+        const confirmPin = document.getElementById('secConfirmPin').value.trim();
+
+        if (state.pinEnabled) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            await decryptPayload(raw, currentPin);
+          } catch (err) {
+            errEl.textContent = 'Mã PIN hiện tại không chính xác.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        if (!/^\d{4,6}$/.test(newPin)) {
+          errEl.textContent = 'Mã PIN phải gồm 4 đến 6 chữ số.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (newPin !== confirmPin) {
+          errEl.textContent = 'Mã PIN xác nhận không khớp.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        const saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
+        const key = await deriveAesKey(newPin, saltBytes);
+        state.pinEnabled = true;
+        state.sessionKey = key;
+        state.sessionSalt = saltBytes;
+        await saveState();
+        updateSecurityUI();
+        closeModal('modalSecurity');
+        showToast('Đã bật mã PIN và mã hóa dữ liệu AES-GCM!');
+      });
+
+      document.getElementById('btnDisablePin').addEventListener('click', async () => {
+        const errEl = document.getElementById('secError');
+        errEl.classList.add('hidden');
+        const currentPin = document.getElementById('secCurrentPin').value.trim();
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          await decryptPayload(raw, currentPin);
+        } catch (err) {
+          errEl.textContent = 'Vui lòng nhập đúng mã PIN hiện tại để tắt bảo mật.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        state.pinEnabled = false;
+        state.sessionKey = null;
+        state.sessionSalt = null;
+        await saveState();
+        updateSecurityUI();
+        closeModal('modalSecurity');
+        showToast('Đã tắt khóa mã PIN.');
+      });
+
+      document.getElementById('formUnlock').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errEl = document.getElementById('unlockError');
+        errEl.classList.add('hidden');
+        const pin = document.getElementById('unlockPinInput').value.trim();
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+          const res = await decryptPayload(raw, pin);
+          state.debts = Array.isArray(res.data.debts) ? res.data.debts : [];
+          state.pinEnabled = true;
+          state.sessionKey = res.key;
+          state.sessionSalt = res.saltBytes;
+          document.getElementById('lockOverlay').classList.add('hidden');
+          updateSecurityUI();
+          switchTab(state.activeTab);
+          showToast('Giải mã dữ liệu thành công!');
+        } catch (err) {
+          errEl.textContent = 'Mã PIN không đúng hoặc dữ liệu bị lỗi.';
+          errEl.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnForgotReset').addEventListener('click', () => {
+        document.getElementById('forgotConfirmBox').classList.toggle('hidden');
+      });
+      document.getElementById('btnCancelForgot').addEventListener('click', () => {
+        document.getElementById('forgotConfirmBox').classList.add('hidden');
+      });
+      document.getElementById('btnConfirmForgot').addEventListener('click', async () => {
+        state.pinEnabled = false;
+        state.sessionKey = null;
+        state.sessionSalt = null;
+        state.debts = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+        await saveState();
+        updateSecurityUI();
+        document.getElementById('lockOverlay').classList.add('hidden');
+        switchTab('dashboard');
+        showToast('Đã đặt lại dữ liệu mẫu và gỡ khóa PIN.');
+      });
+
+      // --- SUPABASE CLOUD CONFIG & SYNC ---
+      const SB_CFG_KEY = 'sono365_supabase_cfg';
+      let sbClient = null;
+      let sbUser = null;
+
+      function loadSbConfig() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+          if (raw.url) document.getElementById('sbUrlInput').value = raw.url;
+          if (raw.key) document.getElementById('sbKeyInput').value = raw.key;
+          if (raw.url && raw.key) initSupabaseClient(raw.url, raw.key);
+        } catch (e) {}
+      }
+
+      function saveSbConfig() {
+        try {
+          localStorage.setItem(SB_CFG_KEY, JSON.stringify({
+            url: document.getElementById('sbUrlInput').value.trim(),
+            key: document.getElementById('sbKeyInput').value.trim()
+          }));
+        } catch (e) {}
+      }
+
+      function updateSbUI() {
+        const badge = document.getElementById('sbStatusBadge');
+        const authBox = document.getElementById('sbAuthBox');
+        const syncBox = document.getElementById('sbSyncActions');
+        const outBtn = document.getElementById('btnSbSignOut');
+        if (sbUser) {
+          badge.textContent = 'Đã kết nối';
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          authBox.classList.add('hidden');
+          syncBox.classList.remove('hidden');
+          outBtn.classList.remove('hidden');
+          document.getElementById('sbUserEmailLabel').textContent = `Tài khoản: ${sbUser.email}`;
+        } else {
+          badge.textContent = sbClient ? 'Sẵn sàng đăng nhập' : 'Chưa kết nối';
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700';
+          authBox.classList.remove('hidden');
+          syncBox.classList.add('hidden');
+          outBtn.classList.add('hidden');
+        }
+      }
+
+      async function initSupabaseClient(url, key) {
+        if (!window.supabase || !url || !key) return null;
+        try {
+          sbClient = window.supabase.createClient(url, key);
+          const { data } = await sbClient.auth.getUser();
+          sbUser = data?.user || null;
+          updateSbUI();
+          return sbClient;
+        } catch (e) {
+          sbClient = null;
+          sbUser = null;
+          updateSbUI();
+          return null;
+        }
+      }
+
+      ['sbUrlInput', 'sbKeyInput'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => {
+          saveSbConfig();
+          initSupabaseClient(
+            document.getElementById('sbUrlInput').value.trim(),
+            document.getElementById('sbKeyInput').value.trim()
+          );
+        });
+      });
+
+      document.getElementById('btnSbSignIn').addEventListener('click', async () => {
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const key = document.getElementById('sbKeyInput').value.trim();
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        saveSbConfig();
+        const client = await initSupabaseClient(url, key);
+        if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
+        if (!email || !password) return showToast('Vui lòng nhập email và mật khẩu.', 'error');
+        const { data, error } = await client.auth.signInWithPassword({ email, password });
+        if (error) return showToast(error.message, 'error');
+        sbUser = data.user;
+        updateSbUI();
+        showToast('Đăng nhập Supabase thành công!');
+      });
+
+      document.getElementById('btnSbSignUp').addEventListener('click', async () => {
+        const url = document.getElementById('sbUrlInput').value.trim();
+        const key = document.getElementById('sbKeyInput').value.trim();
+        const email = document.getElementById('sbEmailInput').value.trim();
+        const password = document.getElementById('sbPassInput').value;
+        saveSbConfig();
+        const client = await initSupabaseClient(url, key);
+        if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
+        if (!email || password.length < 6) return showToast('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'error');
+        const { data, error } = await client.auth.signUp({ email, password });
+        if (error) return showToast(error.message, 'error');
+        sbUser = data.user;
+        updateSbUI();
+        showToast('Đăng ký thành công! Kiểm tra email nếu cần xác nhận.');
+      });
+
+      document.getElementById('btnSbSignOut').addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        sbUser = null;
+        updateSbUI();
+        showToast('Đã đăng xuất Supabase.');
+      });
+
+      document.getElementById('btnSbPush').addEventListener('click', async () => {
+        if (!sbClient || !sbUser) return showToast('Vui lòng đăng nhập Supabase trước.', 'error');
+        try {
+          await sbClient.from('shop_settings').upsert({ user_id: sbUser.id, shop_name: state.shopName || 'Tạp hóa Minh Anh' });
+          for (const d of state.debts) {
+            await sbClient.from('debts').upsert({
+              user_id: sbUser.id,
+              type: d.type,
+              category: d.category,
+              party_name: d.partyName,
+              phone: d.phone || '',
+              principal: d.principal || 0,
+              paid_amount: d.paidAmount || 0,
+              interest_rate: d.interestRate || 0,
+              min_payment: d.minPayment || 0,
+              start_date: d.startDate || TODAY,
+              due_date: d.dueDate || null,
+              note: d.note || '',
+              bookmarked: Boolean(d.bookmarked)
+            });
+          }
+          showToast(`Đã đẩy ${state.debts.length} khoản công nợ lên Supabase!`);
+        } catch (err) {
+          showToast('Lỗi đồng bộ lên Cloud: ' + (err.message || 'Kiểm tra bảng SQL'), 'error');
+        }
+      });
+
+      document.getElementById('btnSbPull').addEventListener('click', async () => {
+        if (!sbClient || !sbUser) return showToast('Vui lòng đăng nhập Supabase trước.', 'error');
+        try {
+          const { data, error } = await sbClient.from('debts').select('*, payments(*)');
+          if (error) throw error;
+          if (Array.isArray(data) && data.length > 0) {
+            state.debts = data.map(row => ({
+              id: row.id,
+              type: row.type,
+              category: row.category,
+              partyName: row.party_name,
+              phone: row.phone || '',
+              principal: Number(row.principal) || 0,
+              paidAmount: Number(row.paid_amount) || 0,
+              interestRate: Number(row.interest_rate) || 0,
+              minPayment: Number(row.min_payment) || 0,
+              startDate: row.start_date,
+              dueDate: row.due_date || '',
+              note: row.note || '',
+              bookmarked: Boolean(row.bookmarked),
+              payments: (row.payments || []).map(p => ({
+                id: p.id, date: p.pay_date, amount: Number(p.amount) || 0, method: p.method, note: p.note || ''
+              }))
+            }));
+            saveState();
+            switchTab(state.activeTab);
+            showToast(`Đã tải ${state.debts.length} khoản công nợ từ Supabase!`);
+          } else {
+            showToast('Chưa có dữ liệu công nợ nào trên Cloud.');
+          }
+        } catch (err) {
+          showToast('Lỗi tải dữ liệu từ Cloud: ' + (err.message || ''), 'error');
+        }
+      });
+
+      loadSbConfig();
+
+      // --- GOOGLE DRIVE PER-USER FOLDER ORGANIZATION ---
+      let gdAccessToken = '';
+
+      async function gdFindOrCreateFolder(name, parentId = null) {
+        const qParts = [
+          `name = '${name.replace(/'/g, "\\'")}'`,
+          `mimeType = 'application/vnd.google-apps.folder'`,
+          `trashed = false`
+        ];
+        if (parentId) qParts.push(`'${parentId}' in parents`);
+        const searchUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(qParts.join(' and '))}&fields=files(id,name)`;
+        const res = await fetch(searchUrl, { headers: { Authorization: `Bearer ${gdAccessToken}` } });
+        const data = await res.json();
+        if (data.files && data.files.length > 0) return data.files[0].id;
+
+        const body = { name, mimeType: 'application/vnd.google-apps.folder' };
+        if (parentId) body.parents = [parentId];
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${gdAccessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const created = await createRes.json();
+        return created.id;
+      }
+
+      async function gdUploadMultipart(name, mimeType, contentBlob, parentId) {
+        const meta = { name, parents: [parentId] };
+        const form = new FormData();
+        form.append('metadata', new Blob([JSON.stringify(meta)], { type: 'application/json' }));
+        form.append('file', contentBlob);
+        const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${gdAccessToken}` },
+          body: form
+        });
+        if (!res.ok) throw new Error('Upload Drive thất bại');
+        return res.json();
+      }
+
+      document.getElementById('btnGdConnect').addEventListener('click', () => {
+        const clientId = (APP_CONFIG.GOOGLE_CLIENT_ID || '').trim();
+        if (!clientId) return showToast('Chủ ứng dụng chưa cấu hình APP_CONFIG.GOOGLE_CLIENT_ID trong mã nguồn.', 'error');
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          return showToast('Đang tải thư viện Google Identity, vui lòng thử lại sau giây lát.', 'error');
+        }
+        const tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: 'https://www.googleapis.com/auth/drive.file',
+          callback: resp => {
+            if (resp && resp.access_token) {
+              gdAccessToken = resp.access_token;
+              const badge = document.getElementById('gdStatusBadge');
+              badge.textContent = 'Đã kết nối Drive';
+              badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+              document.getElementById('btnGdSync').classList.remove('hidden');
+              showToast('Kết nối Google Drive thành công!');
+            }
+          }
+        });
+        tokenClient.requestAccessToken();
+      });
+
+      document.getElementById('btnGdSync').addEventListener('click', async () => {
+        if (!gdAccessToken) return showToast('Vui lòng kết nối Google Drive trước.', 'error');
+        try {
+          const shopSlug = (state.shopName || 'MacDinh').trim().replace(/[\\/:*?"<>|]/g, '_');
+          const appRootId = await gdFindOrCreateFolder('SoNo365');
+          const userRootId = await gdFindOrCreateFolder(shopSlug, appRootId);
+          const fExcel = await gdFindOrCreateFolder('01_So_Cong_No_Excel', userRootId);
+          const fProofs = await gdFindOrCreateFolder('02_Bang_Chung_Anh', userRootId);
+          await gdFindOrCreateFolder('03_Anh_Nhac_No', userRootId);
+          const fBackup = await gdFindOrCreateFolder('04_Sao_Luu_JSON', userRootId);
+
+          // Upload JSON backup
+          const jsonBlob = new Blob([JSON.stringify({ shopName: state.shopName, debts: state.debts, contacts: state.contacts }, null, 2)], { type: 'application/json' });
+          await gdUploadMultipart(`SoNo365_Backup_${TODAY}.json`, 'application/json', jsonBlob, fBackup);
+
+          // Upload CSV sheet
+          const headers = ['ID', 'Loai', 'DoiTac', 'SDT', 'NoGoc', 'DaThanhToan', 'ConLai', 'HanThanhToan', 'GhiChu'];
+          const rows = state.debts.map(d => [d.id, d.type, `"${d.partyName}"`, `"${d.phone || ''}"`, d.principal, d.paidAmount, getRemaining(d), d.dueDate || '', `"${(d.note || '').replace(/"/g, '""')}"`].join(','));
+          const csvBlob = new Blob(['\uFEFF' + headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+          await gdUploadMultipart(`SoNo365_CongNo_${TODAY}.csv`, 'text/csv', csvBlob, fExcel);
+
+          // Upload proof images if present
+          for (const d of state.debts) {
+            if (d.proofImage && d.proofImage.startsWith('data:image')) {
+              const imgRes = await fetch(d.proofImage);
+              const imgBlob = await imgRes.blob();
+              await gdUploadMultipart(`${d.partyName.replace(/[\\/:*?"<>|]/g, '_')}_${d.id}.jpg`, 'image/jpeg', imgBlob, fProofs);
+            }
+          }
+          showToast(`Đã đồng bộ khoa học vào SoNo365/${shopSlug} trên Drive!`);
+        } catch (err) {
+          showToast('Lỗi đồng bộ Google Drive: ' + (err.message || ''), 'error');
+        }
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', exportCSV);
+      document.getElementById('btnExportCsv2').addEventListener('click', exportCSV);
+      document.getElementById('btnBackupJson').addEventListener('click', backupJSON);
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state.debts = JSON.parse(JSON.stringify(DEFAULT_DEBTS));
+        saveState();
+        switchTab('dashboard');
+        showToast('Đã khôi phục dữ liệu mẫu!');
+      });
+
+      document.getElementById('inputRestoreJson').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (Array.isArray(data.debts)) {
+              state.debts = data.debts;
+              saveState();
+              switchTab('dashboard');
+              showToast('Khôi phục dữ liệu thành công!');
+            } else {
+              showToast('File JSON không đúng định dạng.', 'error');
+            }
+          } catch (err) {
+            showToast('Lỗi đọc file JSON.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindEvents();
+      switchTab('dashboard');
+      if (window.lucide) window.lucide.createIcons();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.5.1" />
+  <meta name="sono365-build" content="1.5.2" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.5.1" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.5.2" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,7 +54,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.5.1" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.5.2" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
@@ -501,7 +501,7 @@
         <h2 class="font-semibold text-slate-900 mb-4">Tạo tài khoản mới</h2>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div><label for="adminNewIdentifier" class="block text-xs font-medium text-slate-700 mb-1">Tên đăng nhập hoặc email</label><input id="adminNewIdentifier" type="text" autocomplete="off" placeholder="nguyenvana" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
-          <div><label for="adminNewPassword" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu tạm</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 10 ký tự" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+          <div><label for="adminNewPassword" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu tạm</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
           <div><label for="adminNewRole" class="block text-xs font-medium text-slate-700 mb-1">Vai trò</label><select id="adminNewRole" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="user">Người dùng</option><option value="admin">Quản trị viên</option></select></div>
           <div class="flex items-end"><button id="btnCreateUser" type="button" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700">Tạo người dùng</button></div>
         </div>
@@ -521,7 +521,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.5.1</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.5.2</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -934,11 +934,11 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.5.1" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.5.2" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
-        <div><label for="newOwnPassword" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu mới</label><input id="newOwnPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 10 ký tự" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        <div><label for="newOwnPassword" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu mới</label><input id="newOwnPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
         <div><label for="confirmOwnPassword" class="block text-xs font-medium text-slate-700 mb-1">Nhập lại mật khẩu mới</label><input id="confirmOwnPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
         <button id="btnChangeOwnPassword" type="button" class="w-full px-4 py-2.5 rounded-xl font-semibold bg-violet-600 text-white hover:bg-violet-700">Đổi mật khẩu và tiếp tục</button>
         <p id="passwordChangeMessage" class="text-sm text-rose-600" role="status" aria-live="polite"></p>
@@ -948,7 +948,7 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.5.1" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.5.2" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-2)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
 </div></div>
@@ -978,8 +978,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.5.1"></script>
-  <script src="./export-xlsx.js?v=1.5.1"></script>
+  <script src="./i18n.js?v=1.5.2"></script>
+  <script src="./export-xlsx.js?v=1.5.2"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -2867,7 +2867,7 @@
         saveSbConfig();
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Chưa thể kết nối hệ thống tài khoản.', 'error');
-        if (!email || password.length < 10) return showToast('Nhập email hợp lệ và mật khẩu tối thiểu 10 ký tự.', 'error');
+        if (!email || password.length < 6) return showToast('Nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.', 'error');
         try {
           const { data, error } = await client.auth.signUp({ email, password, options: { data: { username: email.split('@')[0] } } });
           if (error) return showToast('Chưa thể đăng ký tài khoản với thông tin này.', 'error');
@@ -2954,7 +2954,7 @@
         const identifier = document.getElementById('adminNewIdentifier').value.trim();
         const password = document.getElementById('adminNewPassword').value;
         const role = document.getElementById('adminNewRole').value;
-        if (!identifier || password.length < 10) return showToast('Nhập tên đăng nhập/email và mật khẩu tạm tối thiểu 10 ký tự.', 'error');
+        if (!identifier || password.length < 6) return showToast('Nhập tên đăng nhập/email và mật khẩu tạm tối thiểu 6 ký tự.', 'error');
         try {
           await callUserAdmin({ action: 'create', identifier, username: identifier.split('@')[0], password, role });
           document.getElementById('adminNewIdentifier').value = '';
@@ -2971,9 +2971,9 @@
         const action = button.dataset.adminAction;
         try {
           if (action === 'reset') {
-            const password = prompt('Nhập mật khẩu tạm mới (tối thiểu 10 ký tự):');
+            const password = prompt('Nhập mật khẩu tạm mới (tối thiểu 6 ký tự):');
             if (password === null) return;
-            if (password.length < 10) return showToast('Mật khẩu phải có tối thiểu 10 ký tự.', 'error');
+            if (password.length < 6) return showToast('Mật khẩu phải có tối thiểu 6 ký tự.', 'error');
             await callUserAdmin({ action: 'reset_password', user_id: userId, password });
             showToast('Đã đặt mật khẩu tạm. Người dùng phải đổi mật khẩu khi đăng nhập.');
           } else if (action === 'role') {
@@ -3000,7 +3000,7 @@
         const confirmPassword = document.getElementById('confirmOwnPassword').value;
         const message = document.getElementById('passwordChangeMessage');
         message.textContent = '';
-        if (password.length < 10) return message.textContent = 'Mật khẩu mới phải có tối thiểu 10 ký tự.';
+        if (password.length < 6) return message.textContent = 'Mật khẩu mới phải có tối thiểu 6 ký tự.';
         if (password !== confirmPassword) return message.textContent = 'Hai mật khẩu chưa trùng nhau.';
         try {
           await callUserAdmin({ action: 'change_own_password', password });
@@ -3229,7 +3229,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.5.1') return;
+            if (event.data?.version === '1.5.2') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.6.0" />
+  <meta name="sono365-build" content="1.7.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.6.0" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.7.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -24,7 +24,7 @@
     .language-flag { display: block; width: 30px; height: 20px; flex: 0 0 30px; border-radius: 2px; }
 
     .auth-required > header, .auth-required > main, .auth-required > footer,
-    .auth-required > div:not(#accountModal):not(#passwordChangeModal):not(#toastContainer) { display: none !important; }
+    .auth-required > div:not(#accountModal):not(#passwordChangeModal):not(#profileModal):not(#suspendedModal):not(#toastContainer) { display: none !important; }
     #accountModal { z-index: 90; }
     #toastContainer { z-index: 100; }
     .language-button { display: inline-flex; align-items: center; gap: .3rem; padding: .45rem .55rem; border-radius: .65rem; border: 1px solid #cbd5e1; background: #fff; font-size: 1.35rem; line-height: 1.25; }
@@ -54,7 +54,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.6.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.7.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
@@ -499,19 +499,22 @@
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
         <h2 class="font-semibold text-slate-900 mb-4">Tạo tài khoản mới</h2>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <div><label for="adminNewIdentifier" class="block text-xs font-medium text-slate-700 mb-1">Tên đăng nhập hoặc email</label><input id="adminNewIdentifier" type="text" autocomplete="off" placeholder="nguyenvana" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div><label for="adminNewIdentifier" class="block text-xs font-medium text-slate-700 mb-1">Email</label><input id="adminNewIdentifier" type="email" autocomplete="off" placeholder="ten@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+          <div><label for="adminNewFullName" class="block text-xs font-medium text-slate-700 mb-1">Họ và tên</label><input id="adminNewFullName" type="text" autocomplete="off" placeholder="Nguyễn Văn A" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+          <div><label for="adminNewPhone" class="block text-xs font-medium text-slate-700 mb-1">Số điện thoại</label><input id="adminNewPhone" type="tel" autocomplete="off" placeholder="0901 234 567" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
+          <div><label for="adminNewAddress" class="block text-xs font-medium text-slate-700 mb-1">Địa chỉ chi tiết</label><input id="adminNewAddress" type="text" autocomplete="off" placeholder="Số nhà, đường, quận/huyện, tỉnh/thành" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
           <div><label for="adminNewPassword" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu tạm</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" /></div>
           <div><label for="adminNewRole" class="block text-xs font-medium text-slate-700 mb-1">Vai trò</label><select id="adminNewRole" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"><option value="user">Người dùng</option><option value="admin">Quản trị viên</option></select></div>
-          <div class="flex items-end"><button id="btnCreateUser" type="button" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700">Tạo người dùng</button></div>
+          <div class="flex items-end lg:col-span-2"><button id="btnCreateUser" type="button" class="w-full px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700">Tạo người dùng</button></div>
         </div>
         <p class="text-xs text-slate-500 mt-3">Người dùng phải đổi mật khẩu tạm ngay lần đăng nhập đầu tiên.</p>
       </div>
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-slate-50 text-slate-600"><tr><th class="text-left px-4 py-3">Tên đăng nhập</th><th class="text-left px-4 py-3">Email</th><th class="text-left px-4 py-3">Vai trò</th><th class="text-left px-4 py-3">Gói</th><th class="text-left px-4 py-3">Hết hạn</th><th class="text-left px-4 py-3">Trạng thái</th><th class="text-right px-4 py-3">Thao tác</th></tr></thead>
-            <tbody id="userTableBody" class="divide-y divide-slate-100"><tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Đang tải...</td></tr></tbody>
+            <thead class="bg-slate-50 text-slate-600"><tr><th class="text-left px-4 py-3">Tên đăng nhập</th><th class="text-left px-4 py-3">Email</th><th class="text-left px-4 py-3">Họ và tên</th><th class="text-left px-4 py-3">Số điện thoại</th><th class="text-left px-4 py-3 min-w-56">Địa chỉ chi tiết</th><th class="text-left px-4 py-3">Vai trò</th><th class="text-left px-4 py-3">Gói</th><th class="text-left px-4 py-3">Hết hạn</th><th class="text-left px-4 py-3">Trạng thái</th><th class="text-right px-4 py-3">Thao tác</th></tr></thead>
+            <tbody id="userTableBody" class="divide-y divide-slate-100"><tr><td colspan="10" class="px-4 py-8 text-center text-slate-500">Đang tải...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -521,7 +524,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.6.0</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.7.0</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -933,6 +936,32 @@
 
 
 
+
+  <div id="profileModal" class="hidden fixed inset-0 z-[97] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <img data-brand-logo src="./logo.svg?v=1.7.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
+      <h2 id="profileModalTitle" class="text-xl font-bold text-slate-900">Hoàn tất thông tin tài khoản</h2>
+      <p class="mt-2 text-sm text-slate-600">Cần cung cấp đầy đủ thông tin trước khi tài khoản hoạt động.</p>
+      <div class="mt-5 space-y-3">
+        <div><label for="profileFullName" class="block text-xs font-medium text-slate-700 mb-1">Họ và tên</label><input id="profileFullName" type="text" autocomplete="name" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        <div><label for="profilePhone" class="block text-xs font-medium text-slate-700 mb-1">Số điện thoại</label><input id="profilePhone" type="tel" autocomplete="tel" class="w-full px-3 py-2 border border-slate-200 rounded-xl" /></div>
+        <div><label for="profileAddress" class="block text-xs font-medium text-slate-700 mb-1">Địa chỉ chi tiết</label><textarea id="profileAddress" rows="3" autocomplete="street-address" class="w-full px-3 py-2 border border-slate-200 rounded-xl"></textarea></div>
+        <button id="btnSaveProfile" type="button" class="w-full px-4 py-2.5 rounded-xl font-semibold bg-violet-600 text-white hover:bg-violet-700">Lưu và kích hoạt tài khoản</button>
+        <button id="btnProfileSignOut" type="button" class="w-full px-4 py-2 text-sm text-slate-600">Đăng xuất</button>
+        <p id="profileMessage" class="text-sm text-rose-600" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="suspendedModal" class="hidden fixed inset-0 z-[98] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="suspendedTitle">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl text-center">
+      <div class="mx-auto w-14 h-14 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center"><i data-lucide="pause-circle" class="w-7 h-7"></i></div>
+      <h2 id="suspendedTitle" class="mt-4 text-xl font-bold text-slate-900">Tài khoản đang tạm ngưng</h2>
+      <p id="suspendedMessage" class="mt-2 text-sm text-slate-600">Gói dịch vụ đã hết hạn. Toàn bộ dữ liệu vẫn được bảo toàn. Vui lòng liên hệ quản trị viên để gia hạn.</p>
+      <button id="btnSuspendedSignOut" type="button" class="mt-5 w-full px-4 py-2.5 rounded-xl font-semibold bg-slate-900 text-white">Đăng xuất</button>
+    </div>
+  </div>
+
   <div id="planModal" class="hidden fixed inset-0 z-[96] bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="planModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
       <h2 id="planModalTitle" class="text-xl font-bold text-slate-900">Cập nhật gói người dùng</h2>
@@ -947,7 +976,7 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.6.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.7.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -961,7 +990,7 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.6.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.7.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-2)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
 </div></div>
@@ -980,6 +1009,12 @@
             <label for="sbPassInput" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu</label>
             <input id="sbPassInput" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
           </div>
+          <div id="registrationFields" class="hidden space-y-3 rounded-xl border border-violet-100 bg-violet-50/50 p-3">
+            <p class="text-xs font-semibold text-violet-800">Thông tin bắt buộc trước khi tài khoản hoạt động</p>
+            <div><label for="sbFullNameInput" class="block text-xs font-medium text-slate-700 mb-1">Họ và tên</label><input id="sbFullNameInput" type="text" autocomplete="name" placeholder="Nguyễn Văn A" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white" /></div>
+            <div><label for="sbPhoneInput" class="block text-xs font-medium text-slate-700 mb-1">Số điện thoại</label><input id="sbPhoneInput" type="tel" autocomplete="tel" placeholder="0901 234 567" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white" /></div>
+            <div><label for="sbAddressInput" class="block text-xs font-medium text-slate-700 mb-1">Địa chỉ chi tiết</label><textarea id="sbAddressInput" rows="2" autocomplete="street-address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-white"></textarea></div>
+          </div>
           <div class="flex gap-2">
             <button id="btnSbSignIn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Đăng nhập</button>
             <button id="btnSbSignUp" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Đăng ký</button>
@@ -991,8 +1026,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.6.0"></script>
-  <script src="./export-xlsx.js?v=1.6.0"></script>
+  <script src="./i18n.js?v=1.7.0"></script>
+  <script src="./export-xlsx.js?v=1.7.0"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -2680,6 +2715,8 @@
       const SB_CFG_KEY = 'sono365_supabase_cfg';
       let sbClient = null;
       let sbUser = null;
+      let sbProfile = null;
+      let sbProfileLoaded = false;
       let sbConfigIdentity = '';
       let sbAuthSubscription = null;
 
@@ -2704,14 +2741,57 @@
         } catch (e) {}
       }
 
+      function localAccountStatus() {
+        if (!sbUser) return 'signed_out';
+        if (!sbProfileLoaded) return 'loading';
+        if (!sbProfile) return 'pending';
+        const complete = Boolean(sbProfile.email?.trim() && sbProfile.full_name?.trim() && sbProfile.phone?.trim() && sbProfile.address?.trim());
+        if (!complete) return 'pending';
+        if (sbProfile.account_status === 'locked') return 'locked';
+        if (sbProfile.plan === 'pro' && (!sbProfile.plan_expires_at || new Date(sbProfile.plan_expires_at).getTime() <= Date.now())) return 'suspended';
+        return sbProfile.account_status || 'pending';
+      }
+
+      async function loadCurrentProfile() {
+        sbProfile = null;
+        sbProfileLoaded = false;
+        if (!sbClient || !sbUser) { updateSbUI(); return null; }
+        try {
+          const result = await callUserAdmin({ action: 'get_profile' });
+          sbProfile = result?.profile || null;
+        } catch (error) {
+          sbProfile = null;
+        }
+        sbProfileLoaded = true;
+        updateSbUI();
+        return sbProfile;
+      }
+
       function updateSbUI() {
         const accountId = sbUser?.id || null;
         const mustChangePassword = Boolean(sbUser?.app_metadata?.must_change_password);
         const admin = sbUser?.app_metadata?.role === 'admin';
-        document.body.classList.toggle('auth-required', !accountId || mustChangePassword);
+        const accountStatus = localAccountStatus();
+        const profilePending = accountId && sbProfileLoaded && accountStatus === 'pending';
+        const suspended = accountId && sbProfileLoaded && ['suspended','locked'].includes(accountStatus);
+        const profileLoading = accountId && !sbProfileLoaded;
+        document.body.classList.toggle('auth-required', !accountId || mustChangePassword || profileLoading || profilePending || suspended);
         document.getElementById('accountModal').classList.toggle('hidden', Boolean(accountId));
         document.getElementById('passwordChangeModal').classList.toggle('hidden', !mustChangePassword);
-        document.getElementById('btnUserManagement').classList.toggle('hidden', !admin || mustChangePassword);
+        document.getElementById('profileModal').classList.toggle('hidden', !profilePending || mustChangePassword);
+        document.getElementById('suspendedModal').classList.toggle('hidden', !suspended || mustChangePassword);
+        document.getElementById('btnUserManagement').classList.toggle('hidden', !admin || mustChangePassword || profilePending || suspended);
+        if (suspended) {
+          document.getElementById('suspendedTitle').textContent = accountStatus === 'locked' ? 'Tài khoản đã bị khóa' : 'Tài khoản đang tạm ngưng';
+          document.getElementById('suspendedMessage').textContent = accountStatus === 'locked'
+            ? 'Tài khoản đã bị quản trị viên khóa. Toàn bộ dữ liệu vẫn được bảo toàn.'
+            : 'Gói dịch vụ đã hết hạn. Toàn bộ dữ liệu vẫn được bảo toàn. Vui lòng liên hệ quản trị viên để gia hạn.';
+        }
+        if (profilePending && sbProfile) {
+          document.getElementById('profileFullName').value = sbProfile.full_name || '';
+          document.getElementById('profilePhone').value = sbProfile.phone || '';
+          document.getElementById('profileAddress').value = sbProfile.address || '';
+        }
         if (accountId !== activeAccountId) {
           activeAccountId = accountId;
           state.debts = []; state.contacts = []; state.shopName = ''; state.pinEnabled = false; state.sessionKey = null; state.sessionSalt = null;
@@ -2722,9 +2802,9 @@
         }
         const ready = Boolean(sbClient);
         const accountName = sbUser?.user_metadata?.username || sbUser?.email || '';
-        const plan = sbUser?.app_metadata?.plan || 'free';
-        const planExpiry = sbUser?.app_metadata?.plan_expires_at || '';
-        const planExpired = plan === 'pro' && planExpiry && new Date(planExpiry).getTime() < Date.now();
+        const plan = sbProfile?.plan || sbUser?.app_metadata?.plan || 'free';
+        const planExpiry = sbProfile?.plan_expires_at || sbUser?.app_metadata?.plan_expires_at || '';
+        const planExpired = plan === 'pro' && (!planExpiry || new Date(planExpiry).getTime() <= Date.now());
         const planLabel = plan === 'lifetime' ? 'Pro vĩnh viễn' : (plan === 'pro' && !planExpired ? 'Pro' : 'Free');
         document.getElementById('btnOpenAccount').textContent = sbUser ? accountName : 'Đăng nhập / Đăng ký';
         document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName}${admin ? ' · Admin' : ''} · ${planLabel}` : 'Đang dùng trên thiết bị này';
@@ -2740,10 +2820,10 @@
         const syncBox = document.getElementById('sbSyncActions');
         const outBtn = document.getElementById('btnSbSignOut');
         if (sbUser) {
-          badge.textContent = 'Đã kết nối';
-          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.textContent = accountStatus === 'active' ? 'Đã kết nối' : (accountStatus === 'suspended' ? 'Tạm ngưng' : (accountStatus === 'locked' ? 'Đã khóa' : 'Chờ hoàn tất hồ sơ'));
+          badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ' + (accountStatus === 'active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200');
           authBox.classList.add('hidden');
-          syncBox.classList.remove('hidden');
+          syncBox.classList.toggle('hidden', accountStatus !== 'active');
           outBtn.classList.remove('hidden');
           document.getElementById('sbUserEmailLabel').textContent = `Tài khoản: ${accountName}${admin ? ' · Admin' : ''}`;
         } else {
@@ -2756,7 +2836,7 @@
       }
 
       async function initSupabaseClient(url, key) {
-        if (!window.supabase || !url || !key) { sbClient = null; sbUser = null; updateSbUI(); return null; }
+        if (!window.supabase || !url || !key) { sbClient = null; sbUser = null; sbProfile = null; sbProfileLoaded = true; updateSbUI(); return null; }
         try {
           const identity = url + '|' + key;
           if (!sbClient || sbConfigIdentity !== identity) {
@@ -2769,18 +2849,26 @@
               setTimeout(() => {
                 if (sbClient !== clientForEvents) return;
                 sbUser = session?.user || null;
+                sbProfile = null;
+                sbProfileLoaded = false;
                 updateSbUI();
+                if (sbUser) loadCurrentProfile();
               }, 0);
             });
             sbAuthSubscription = result.data.subscription;
           }
           const { data } = await sbClient.auth.getUser();
           sbUser = data?.user || null;
+          sbProfile = null;
+          sbProfileLoaded = !sbUser;
           updateSbUI();
+          if (sbUser) await loadCurrentProfile();
           return sbClient;
         } catch (e) {
           sbClient = null;
           sbUser = null;
+          sbProfile = null;
+          sbProfileLoaded = true;
           updateSbUI();
           return null;
         }
@@ -2865,9 +2953,11 @@
           }
           writeLoginGuard({failures: 0, blockedUntil: 0});
           sbUser = data.user;
+          sbProfile = null;
+          sbProfileLoaded = false;
           updateSbUI();
+          await loadCurrentProfile();
           document.getElementById('sbPassInput').value = '';
-          if (!sbUser?.app_metadata?.must_change_password) closeAccount();
           showToast('Đăng nhập thành công!');
         } catch {
           document.getElementById('accountMessage').textContent = 'Chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.';
@@ -2875,29 +2965,49 @@
       });
 
       document.getElementById('btnSbSignUp').addEventListener('click', async () => {
+        const registrationFields = document.getElementById('registrationFields');
+        const signUpButton = document.getElementById('btnSbSignUp');
+        if (registrationFields.classList.contains('hidden')) {
+          registrationFields.classList.remove('hidden');
+          signUpButton.textContent = 'Hoàn tất đăng ký';
+          document.getElementById('sbFullNameInput').focus();
+          return;
+        }
         const url = document.getElementById('sbUrlInput').value.trim();
         const key = document.getElementById('sbKeyInput').value.trim();
         const identifier = document.getElementById('sbEmailInput').value.trim();
         const password = document.getElementById('sbPassInput').value;
-        if (!identifier.includes('@')) return showToast('Đăng ký mới cần dùng địa chỉ email. Sau đó có thể đăng nhập bằng email.', 'error');
+        const fullName = document.getElementById('sbFullNameInput').value.trim();
+        const phone = document.getElementById('sbPhoneInput').value.trim();
+        const address = document.getElementById('sbAddressInput').value.trim();
+        if (!identifier.includes('@')) return showToast('Đăng ký mới cần dùng địa chỉ email.', 'error');
         const email = authIdentifierToEmail(identifier);
+        if (!fullName || !phone || !address) return showToast('Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ chi tiết.', 'error');
         saveSbConfig();
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Chưa thể kết nối hệ thống tài khoản.', 'error');
         if (!email || password.length < 6) return showToast('Nhập email hợp lệ và mật khẩu tối thiểu 6 ký tự.', 'error');
         try {
-          const { data, error } = await client.auth.signUp({ email, password, options: { data: { username: email.split('@')[0] } } });
+          const { data, error } = await client.auth.signUp({
+            email, password,
+            options: { data: { username: email.split('@')[0], display_name: fullName, full_name: fullName, phone, address } }
+          });
           if (error) return showToast('Chưa thể đăng ký tài khoản với thông tin này.', 'error');
           sbUser = data.session ? data.user : null;
+          sbProfile = null;
+          sbProfileLoaded = !sbUser;
           updateSbUI();
+          if (sbUser) await loadCurrentProfile();
           document.getElementById('sbPassInput').value = '';
           document.getElementById('accountMessage').textContent = data.session ? 'Tạo tài khoản thành công. Bạn đã đăng nhập.' : 'Kiểm tra hộp thư để xác nhận email, sau đó quay lại đăng nhập.';
-          if (data.session) closeAccount();
+          if (!data.session) {
+            registrationFields.classList.add('hidden');
+            signUpButton.textContent = 'Đăng ký';
+          }
         } catch {
           document.getElementById('accountMessage').textContent = 'Chưa thể tạo tài khoản. Vui lòng kiểm tra mạng và thử lại.';
         }
       });
-
 
       async function callUserAdmin(body) {
         if (!sbClient || !sbUser) throw new Error('UNAUTHORIZED');
@@ -2905,6 +3015,32 @@
         if (error || data?.error) throw new Error(data?.error || 'REQUEST_FAILED');
         return data;
       }
+
+      async function signOutCurrentAccount() {
+        if (sbClient) await sbClient.auth.signOut();
+        sbUser = null;
+        sbProfile = null;
+        sbProfileLoaded = true;
+        updateSbUI();
+      }
+
+      document.getElementById('btnProfileSignOut').addEventListener('click', signOutCurrentAccount);
+      document.getElementById('btnSuspendedSignOut').addEventListener('click', signOutCurrentAccount);
+      document.getElementById('btnSaveProfile').addEventListener('click', async () => {
+        const fullName = document.getElementById('profileFullName').value.trim();
+        const phone = document.getElementById('profilePhone').value.trim();
+        const address = document.getElementById('profileAddress').value.trim();
+        const message = document.getElementById('profileMessage');
+        message.textContent = '';
+        if (!fullName || !phone || !address) return message.textContent = 'Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ chi tiết.';
+        try {
+          const result = await callUserAdmin({ action: 'complete_profile', full_name: fullName, phone, address });
+          sbProfile = result.profile;
+          sbProfileLoaded = true;
+          updateSbUI();
+          showToast('Đã hoàn tất hồ sơ và kích hoạt tài khoản.');
+        } catch { message.textContent = 'Chưa thể lưu hồ sơ. Vui lòng thử lại.'; }
+      });
 
       function makeActionButton(label, action, userId, classes) {
         const button = document.createElement('button');
@@ -2919,7 +3055,7 @@
       function planLabelForUser(user) {
         if (user.plan === 'lifetime') return 'Pro vĩnh viễn';
         if (user.plan === 'pro') {
-          if (user.plan_expires_at && new Date(user.plan_expires_at).getTime() < Date.now()) return 'Pro đã hết hạn';
+          if (user.plan_expires_at && new Date(user.plan_expires_at).getTime() <= Date.now()) return 'Pro đã hết hạn';
           return 'Pro';
         }
         return 'Free';
@@ -2929,6 +3065,12 @@
         if (user.plan !== 'pro' || !user.plan_expires_at) return '—';
         return new Date(user.plan_expires_at).toLocaleDateString(window.SoNoI18n?.language === 'en' ? 'en-GB' : 'vi-VN');
       }
+      function accountStatusLabel(user) {
+        if (user.account_status === 'suspended') return 'Tạm ngưng';
+        if (user.account_status === 'locked') return 'Đã khóa';
+        if (user.account_status === 'pending') return 'Chờ hồ sơ';
+        return 'Đang hoạt động';
+      }
 
       async function renderUserManagement() {
         const body = document.getElementById('userTableBody');
@@ -2936,33 +3078,38 @@
         body.replaceChildren();
         const loadingRow = document.createElement('tr');
         const loadingCell = document.createElement('td');
-        loadingCell.colSpan = 7; loadingCell.className = 'px-4 py-8 text-center text-slate-500'; loadingCell.textContent = 'Đang tải...';
+        loadingCell.colSpan = 10; loadingCell.className = 'px-4 py-8 text-center text-slate-500'; loadingCell.textContent = 'Đang tải...';
         loadingRow.appendChild(loadingCell); body.appendChild(loadingRow);
         try {
           const result = await callUserAdmin({ action: 'list' });
           body.replaceChildren();
           result.users.forEach(user => {
             const row = document.createElement('tr');
-            const values = [user.username, user.email, user.role === 'admin' ? 'Quản trị viên' : 'Người dùng', planLabelForUser(user), formatPlanExpiry(user), user.active ? 'Đang hoạt động' : 'Đã khóa'];
+            const values = [
+              user.username, user.email, user.full_name, user.phone, user.address,
+              user.role === 'admin' ? 'Quản trị viên' : 'Người dùng',
+              planLabelForUser(user), formatPlanExpiry(user), accountStatusLabel(user)
+            ];
             values.forEach((value, index) => {
               const cell = document.createElement('td');
-              cell.className = 'px-4 py-3 ' + (index === 5 ? (user.active ? 'text-emerald-700' : 'text-rose-700') : 'text-slate-700');
+              const statusClass = user.account_status === 'active' ? 'text-emerald-700' : 'text-amber-700';
+              cell.className = 'px-4 py-3 ' + (index === 8 ? statusClass : 'text-slate-700');
               cell.textContent = value || '—'; row.appendChild(cell);
             });
             const actions = document.createElement('td');
             actions.className = 'px-4 py-3 text-right';
-            const wrap = document.createElement('div'); wrap.className = 'inline-flex flex-wrap justify-end gap-1.5';
+            const wrap = document.createElement('div'); wrap.className = 'inline-flex flex-wrap justify-end gap-1.5 min-w-80';
             wrap.append(
               makeActionButton('Gói / Gia hạn', 'plan', user.id, 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'),
               makeActionButton('Reset dữ liệu', 'reset_data', user.id, 'bg-blue-50 text-blue-700 hover:bg-blue-100'),
               makeActionButton('Đặt lại mật khẩu', 'reset', user.id, 'bg-amber-50 text-amber-700 hover:bg-amber-100'),
               makeActionButton(user.role === 'admin' ? 'Hạ quyền' : 'Cấp Admin', 'role', user.id, 'bg-violet-50 text-violet-700 hover:bg-violet-100'),
-              makeActionButton(user.active ? 'Khóa' : 'Mở khóa', 'active', user.id, 'bg-slate-100 text-slate-700 hover:bg-slate-200'),
+              makeActionButton(user.account_status === 'locked' ? 'Mở khóa' : 'Khóa', 'active', user.id, 'bg-slate-100 text-slate-700 hover:bg-slate-200'),
               makeActionButton('Xóa', 'delete', user.id, 'bg-rose-50 text-rose-700 hover:bg-rose-100')
             );
             wrap.querySelectorAll('button').forEach(button => {
               button.dataset.currentRole = user.role;
-              button.dataset.currentActive = String(user.active);
+              button.dataset.currentActive = String(user.account_status !== 'locked');
               button.dataset.currentPlan = user.plan || 'free';
               button.dataset.planExpiry = user.plan_expires_at || '';
               button.dataset.username = user.username || user.email;
@@ -2974,13 +3121,13 @@
           });
           if (!result.users.length) {
             const row = document.createElement('tr'), cell = document.createElement('td');
-            cell.colSpan = 7; cell.className = 'px-4 py-8 text-center text-slate-500'; cell.textContent = 'Chưa có người dùng.';
+            cell.colSpan = 10; cell.className = 'px-4 py-8 text-center text-slate-500'; cell.textContent = 'Chưa có người dùng.';
             row.appendChild(cell); body.appendChild(row);
           }
         } catch {
           body.replaceChildren();
           const row = document.createElement('tr'), cell = document.createElement('td');
-          cell.colSpan = 7; cell.className = 'px-4 py-8 text-center text-rose-600'; cell.textContent = 'Không thể tải danh sách người dùng.';
+          cell.colSpan = 10; cell.className = 'px-4 py-8 text-center text-rose-600'; cell.textContent = 'Không thể tải danh sách người dùng.';
           row.appendChild(cell); body.appendChild(row);
         }
       }
@@ -2988,16 +3135,20 @@
       document.getElementById('btnRefreshUsers').addEventListener('click', renderUserManagement);
       document.getElementById('btnCreateUser').addEventListener('click', async () => {
         const identifier = document.getElementById('adminNewIdentifier').value.trim();
+        const fullName = document.getElementById('adminNewFullName').value.trim();
+        const phone = document.getElementById('adminNewPhone').value.trim();
+        const address = document.getElementById('adminNewAddress').value.trim();
         const password = document.getElementById('adminNewPassword').value;
         const role = document.getElementById('adminNewRole').value;
-        if (!identifier || password.length < 6) return showToast('Nhập tên đăng nhập/email và mật khẩu tạm tối thiểu 6 ký tự.', 'error');
+        if (!identifier.includes('@') || !fullName || !phone || !address || password.length < 6) {
+          return showToast('Nhập đầy đủ email, họ tên, số điện thoại, địa chỉ và mật khẩu tối thiểu 6 ký tự.', 'error');
+        }
         try {
-          await callUserAdmin({ action: 'create', identifier, username: identifier.split('@')[0], password, role });
-          document.getElementById('adminNewIdentifier').value = '';
-          document.getElementById('adminNewPassword').value = '';
+          await callUserAdmin({ action: 'create', identifier, username: identifier.split('@')[0], full_name: fullName, phone, address, password, role });
+          ['adminNewIdentifier','adminNewFullName','adminNewPhone','adminNewAddress','adminNewPassword'].forEach(id => document.getElementById(id).value = '');
           showToast('Đã tạo người dùng. Họ phải đổi mật khẩu khi đăng nhập lần đầu.');
           renderUserManagement();
-        } catch { showToast('Không thể tạo người dùng. Tên đăng nhập/email có thể đã tồn tại.', 'error'); }
+        } catch { showToast('Không thể tạo người dùng. Email có thể đã tồn tại.', 'error'); }
       });
 
       let editingPlanUserId = '';
@@ -3084,9 +3235,7 @@
       });
 
       document.getElementById('btnSbSignOut').addEventListener('click', async () => {
-        if (sbClient) await sbClient.auth.signOut();
-        sbUser = null;
-        updateSbUI();
+        await signOutCurrentAccount();
         showToast('Đã đăng xuất Supabase.');
       });
 
@@ -3299,7 +3448,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.6.0') return;
+            if (event.data?.version === '1.7.0') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

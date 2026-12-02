@@ -75,6 +75,11 @@
       </div>
     </div>
 
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
+      <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
+      <button id="btnOpenAccount" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-blue-700 bg-blue-50 border border-blue-200 hover:bg-blue-100" aria-haspopup="dialog">Đăng nhập / Đăng ký</button>
+    </div>
+
     <!-- Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100">
       <nav class="flex items-center gap-1 overflow-x-auto py-1" aria-label="Điều hướng chính">
@@ -369,20 +374,7 @@
           </div>
         </div>
 
-        <div id="sbAuthBox" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end pt-1">
-          <div>
-            <label for="sbEmailInput" class="block text-xs font-medium text-slate-700 mb-1">Email tài khoản</label>
-            <input id="sbEmailInput" type="email" placeholder="ten@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
-          </div>
-          <div>
-            <label for="sbPassInput" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu</label>
-            <input id="sbPassInput" type="password" placeholder="••••••••" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
-          </div>
-          <div class="flex gap-2">
-            <button id="btnSbSignIn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Đăng nhập</button>
-            <button id="btnSbSignUp" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Đăng ký</button>
-          </div>
-        </div>
+        <button id="btnSettingsAccount" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700">Đăng nhập / Đăng ký tài khoản</button>
 
         <div id="sbSyncActions" class="hidden flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <span id="sbUserEmailLabel" class="text-xs text-slate-600 font-medium"></span>
@@ -885,9 +877,39 @@
   <!-- TOAST -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <div id="accountModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div><h2 id="accountModalTitle" class="text-xl font-bold text-slate-900">Tài khoản SoNo365</h2>
+        <p class="mt-1 text-sm text-slate-600">Đăng nhập hoặc tạo tài khoản bằng email.</p></div>
+        <button id="btnCloseAccount" type="button" aria-label="Đóng cửa sổ tài khoản" class="px-3 py-1 rounded-lg text-2xl hover:bg-slate-100">×</button>
+      </div>
+      <p id="accountNotice" class="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900" role="status">Hệ thống tài khoản chưa được kích hoạt. Bạn vẫn có thể dùng sổ công nợ và sao lưu trên thiết bị này.</p>
+        <div id="sbAuthBox" class="grid grid-cols-1 gap-3 items-end pt-1">
+          <div>
+            <label for="sbEmailInput" class="block text-xs font-medium text-slate-700 mb-1">Email tài khoản</label>
+            <input id="sbEmailInput" type="email" autocomplete="email" placeholder="ten@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div>
+            <label for="sbPassInput" class="block text-xs font-medium text-slate-700 mb-1">Mật khẩu</label>
+            <input id="sbPassInput" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl" />
+          </div>
+          <div class="flex gap-2">
+            <button id="btnSbSignIn" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Đăng nhập</button>
+            <button id="btnSbSignUp" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Đăng ký</button>
+          </div>
+        </div>
+
+      <p id="accountMessage" class="mt-3 text-sm text-slate-700" role="status" aria-live="polite"></p>
+      <button id="btnAccountLocal" type="button" class="mt-4 w-full py-2 text-sm text-slate-600 underline">Tiếp tục dùng trên thiết bị này</button>
+    </div>
+  </div>
+
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
+      SUPABASE_URL: '',
+      SUPABASE_ANON_KEY: '',
       GOOGLE_CLIENT_ID: '' // Dán Google OAuth Client ID của bạn tại đây (VD: '123456-abc.apps.googleusercontent.com')
     };
     const STORAGE_KEY = 'sono365_v1';
@@ -2581,10 +2603,13 @@
       function loadSbConfig() {
         try {
           const raw = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
+          raw.url = APP_CONFIG.SUPABASE_URL || raw.url || '';
+          raw.key = APP_CONFIG.SUPABASE_ANON_KEY || raw.key || '';
           if (raw.url) document.getElementById('sbUrlInput').value = raw.url;
           if (raw.key) document.getElementById('sbKeyInput').value = raw.key;
           if (raw.url && raw.key) initSupabaseClient(raw.url, raw.key);
         } catch (e) {}
+        updateSbUI();
       }
 
       function saveSbConfig() {
@@ -2597,6 +2622,16 @@
       }
 
       function updateSbUI() {
+        const ready = Boolean(sbClient);
+        document.getElementById('btnOpenAccount').textContent = sbUser ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký';
+        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${sbUser.email}` : 'Đang dùng trên thiết bị này';
+        document.getElementById('accountNotice').classList.toggle('hidden', ready);
+        ['btnSbSignIn', 'btnSbSignUp'].forEach(id => {
+          const button = document.getElementById(id);
+          button.disabled = !ready;
+          button.classList.toggle('opacity-50', !ready);
+          button.classList.toggle('cursor-not-allowed', !ready);
+        });
         const badge = document.getElementById('sbStatusBadge');
         const authBox = document.getElementById('sbAuthBox');
         const syncBox = document.getElementById('sbSyncActions');
@@ -2618,7 +2653,7 @@
       }
 
       async function initSupabaseClient(url, key) {
-        if (!window.supabase || !url || !key) return null;
+        if (!window.supabase || !url || !key) { sbClient = null; sbUser = null; updateSbUI(); return null; }
         try {
           sbClient = window.supabase.createClient(url, key);
           const { data } = await sbClient.auth.getUser();
@@ -2643,6 +2678,32 @@
         });
       });
 
+      const accountModal = document.getElementById('accountModal');
+      let accountTrigger = null;
+      function closeAccount() {
+        accountModal.classList.add('hidden');
+        if (accountTrigger) accountTrigger.focus();
+      }
+      function openAccount(event) {
+        if (sbUser) { switchTab('settings'); return; }
+        accountTrigger = event.currentTarget;
+        accountModal.classList.remove('hidden');
+        document.getElementById('accountMessage').textContent = '';
+        document.getElementById('sbEmailInput').focus();
+      }
+      ['btnOpenAccount', 'btnSettingsAccount'].forEach(id => document.getElementById(id).addEventListener('click', openAccount));
+      ['btnCloseAccount', 'btnAccountLocal'].forEach(id => document.getElementById(id).addEventListener('click', closeAccount));
+      accountModal.addEventListener('click', event => { if (event.target === accountModal) closeAccount(); });
+      accountModal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.preventDefault(); closeAccount(); }
+        if (event.key === 'Tab') {
+          const focusable = Array.from(accountModal.querySelectorAll('button:not([disabled]), input:not([disabled])')).filter(el => el.getClientRects().length);
+          const first = focusable[0], last = focusable[focusable.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+        }
+      });
+
       document.getElementById('btnSbSignIn').addEventListener('click', async () => {
         const url = document.getElementById('sbUrlInput').value.trim();
         const key = document.getElementById('sbKeyInput').value.trim();
@@ -2652,11 +2713,15 @@
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
         if (!email || !password) return showToast('Vui lòng nhập email và mật khẩu.', 'error');
+        try {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) return showToast(error.message, 'error');
         sbUser = data.user;
         updateSbUI();
-        showToast('Đăng nhập Supabase thành công!');
+        document.getElementById('sbPassInput').value = '';
+        closeAccount();
+        showToast('Đăng nhập thành công!');
+        } catch (err) { document.getElementById('accountMessage').textContent = 'Chưa thể kết nối. Vui lòng kiểm tra mạng và thử lại.'; }
       });
 
       document.getElementById('btnSbSignUp').addEventListener('click', async () => {
@@ -2668,11 +2733,15 @@
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
         if (!email || password.length < 6) return showToast('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'error');
+        try {
         const { data, error } = await client.auth.signUp({ email, password });
         if (error) return showToast(error.message, 'error');
-        sbUser = data.user;
+        sbUser = data.session ? data.user : null;
         updateSbUI();
-        showToast('Đăng ký thành công! Kiểm tra email nếu cần xác nhận.');
+        document.getElementById('sbPassInput').value = '';
+        document.getElementById('accountMessage').textContent = data.session ? 'Tạo tài khoản thành công. Bạn đã đăng nhập.' : 'Kiểm tra hộp thư để xác nhận email, sau đó quay lại đăng nhập.';
+        if (data.session) closeAccount();
+        } catch (err) { document.getElementById('accountMessage').textContent = 'Chưa thể tạo tài khoản. Vui lòng kiểm tra mạng và thử lại.'; }
       });
 
       document.getElementById('btnSbSignOut').addEventListener('click', async () => {

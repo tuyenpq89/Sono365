@@ -1,67 +1,26 @@
-/**
- * SoNo365 — Module kết nối Supabase (Auth + Realtime DB + Private Storage)
- * Nhúng CDN trong index.html:
- * <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
- */
-export function createSoNoCloud(supabaseUrl, supabaseAnonKey) {
-  const supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
-
+/** Optional client module; the main application configures its own Supabase client. */
+export function createSoNoCloud(url, publishableKey) {
+  const client = window.supabase.createClient(url, publishableKey);
+  async function currentUser() {
+    const {data, error} = await client.auth.getUser();
+    if (error || !data.user) throw new Error('Chưa đăng nhập');
+    return data.user;
+  }
   return {
-    async signInWithOtp(email) {
-      return supabase.auth.signInWithOtp({ email });
-    },
-
-    async getCurrentUser() {
-      const { data } = await supabase.auth.getUser();
-      return data?.user || null;
-    },
-
-    async fetchAllDebts() {
-      const { data, error } = await supabase
-        .from('debts')
-        .select('*, payments(*)')
-        .order('bookmarked', { ascending: false })
-        .order('due_date', { ascending: true, nullsFirst: false });
+    signUp: (email, password) => client.auth.signUp({email, password, options:{emailRedirectTo:location.origin+location.pathname}}),
+    signIn: (email, password) => client.auth.signInWithPassword({email, password}),
+    signOut: () => client.auth.signOut(),
+    getCurrentUser: currentUser,
+    async fetchSnapshot() {
+      const user = await currentUser();
+      const {data,error} = await client.from('ledger_snapshots').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
       if (error) throw error;
       return data;
     },
-
-    async upsertDebt(debt) {
-      const user = await this.getCurrentUser();
-      if (!user) throw new Error('Chưa đăng nhập');
-      const { data, error } = await supabase
-        .from('debts')
-        .upsert({ ...debt, user_id: user.id })
-        .select()
-        .single();
+    async saveSnapshot(payload) {
+      const user = await currentUser();
+      const {error} = await client.from('ledger_snapshots').upsert({user_id:user.id,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
       if (error) throw error;
-      return data;
-    },
-
-    async uploadProofImage(file, userId, recordId) {
-      const path = `${userId}/${recordId}-${Date.now()}.jpg`;
-      const { error } = await supabase.storage
-        .from('proof-images')
-        .upload(path, file, { contentType: 'image/jpeg', upsert: false });
-      if (error) throw error;
-      return path;
-    },
-
-    async getProofSignedUrl(path, expiresInSec = 300) {
-      if (!path) return '';
-      const { data, error } = await supabase.storage
-        .from('proof-images')
-        .createSignedUrl(path, expiresInSec);
-      if (error) throw error;
-      return data.signedUrl;
-    },
-
-    subscribeRealtime(onChange) {
-      return supabase
-        .channel('sono365-sync')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'debts' }, onChange)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, onChange)
-        .subscribe();
     }
   };
 }

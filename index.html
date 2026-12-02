@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="SoNo365" />
+  <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>SoNo365 — Quản lý Công nợ &amp; Lập kế hoạch Trả nợ</title>
+  <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     .auth-required > header, .auth-required > main,
@@ -59,7 +59,7 @@
             <span class="font-bold text-slate-900 text-base sm:text-lg tracking-tight truncate">SoNo365</span>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">Bản Thương Mại</span>
           </div>
-          <p class="text-xs text-slate-500 truncate hidden sm:block">Sổ công nợ 2 chiều &amp; Chiến lược trả nợ thông minh</p>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">Sổ Nợ 365</p>
         </div>
       </div>
 
@@ -370,13 +370,13 @@
                 <h2 class="text-base font-semibold text-slate-900">Đồng bộ Đám mây (Supabase)</h2>
                 <span id="sbStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Chưa kết nối</span>
               </div>
-              <p class="text-xs text-slate-500 mt-0.5">Dán Project URL và Anon Key từ Supabase để đăng nhập và đồng bộ dữ liệu nhiều thiết bị</p>
+              <p class="text-xs text-slate-500 mt-0.5">Tài khoản được bảo vệ riêng. Lưu hoặc tải toàn bộ sổ công nợ giữa các thiết bị.</p>
             </div>
           </div>
           <button id="btnSbSignOut" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Đăng xuất</button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div hidden class="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label for="sbUrlInput" class="block text-xs font-medium text-slate-700 mb-1">Supabase Project URL</label>
             <input id="sbUrlInput" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -896,9 +896,10 @@
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button">🇻🇳 <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button">🇬🇧 <span class="text-xs">EN</span></button>
 </div></div>
+      <p class="text-sm text-slate-500 mb-4">Sổ Nợ 365</p>
       <div class="flex items-start justify-between gap-3 mb-3">
         <div><h2 id="accountModalTitle" class="text-xl font-bold text-slate-900">Đăng nhập / Đăng ký</h2>
-        <p class="mt-1 text-sm text-slate-600">Đăng nhập hoặc đăng ký để vào SoNo365.</p></div>
+        <p class="mt-1 text-sm text-slate-600">Đăng nhập hoặc đăng ký để vào SoNo365 - Sổ Nợ 365.</p></div>
         <button id="btnCloseAccount" type="button" hidden aria-label="Đóng cửa sổ tài khoản" class="px-3 py-1 rounded-lg text-2xl hover:bg-slate-100">×</button>
       </div>
       <p id="accountNotice" class="mb-4 rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm text-amber-900" role="status">Hệ thống tài khoản đang chờ kích hoạt. Bạn có thể đăng nhập hoặc đăng ký sau khi quản trị viên hoàn tất thiết lập.</p>
@@ -927,8 +928,8 @@
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
-      SUPABASE_URL: '',
-      SUPABASE_ANON_KEY: '',
+      SUPABASE_URL: 'https://zcbzezgkplsyfwisqagq.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_qzEXUJHdNcQ6Mj3wL5GAGA_rX7hmhSO',
       GOOGLE_CLIENT_ID: '' // Dán Google OAuth Client ID của bạn tại đây (VD: '123456-abc.apps.googleusercontent.com')
     };
     let STORAGE_KEY = 'sono365_v1';
@@ -2751,7 +2752,7 @@
         saveSbConfig();
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
-        if (!email || !password) return showToast('Vui lòng nhập email và mật khẩu.', 'error');
+        if (!document.getElementById('sbEmailInput').checkValidity() || !email || !password) return showToast('Vui lòng nhập email và mật khẩu.', 'error');
         try {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) return showToast(error.message, 'error');
@@ -2771,7 +2772,7 @@
         saveSbConfig();
         const client = await initSupabaseClient(url, key);
         if (!client) return showToast('Vui lòng nhập đúng Supabase URL và Anon Key.', 'error');
-        if (!email || password.length < 6) return showToast('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'error');
+        if (!document.getElementById('sbEmailInput').checkValidity() || !email || password.length < 6) return showToast('Nhập email và mật khẩu tối thiểu 6 ký tự.', 'error');
         try {
         const { data, error } = await client.auth.signUp({ email, password });
         if (error) return showToast(error.message, 'error');
@@ -2792,64 +2793,38 @@
 
       document.getElementById('btnSbPush').addEventListener('click', async () => {
         if (!sbClient || !sbUser) return showToast('Vui lòng đăng nhập Supabase trước.', 'error');
+        if (state.pinEnabled && !state.sessionKey) return;
+        const userId = sbUser.id;
         try {
-          await sbClient.from('shop_settings').upsert({ user_id: sbUser.id, shop_name: state.shopName || 'Tạp hóa Minh Anh' });
-          for (const d of state.debts) {
-            await sbClient.from('debts').upsert({
-              user_id: sbUser.id,
-              type: d.type,
-              category: d.category,
-              party_name: d.partyName,
-              phone: d.phone || '',
-              principal: d.principal || 0,
-              paid_amount: d.paidAmount || 0,
-              interest_rate: d.interestRate || 0,
-              min_payment: d.minPayment || 0,
-              start_date: d.startDate || TODAY,
-              due_date: d.dueDate || null,
-              note: d.note || '',
-              bookmarked: Boolean(d.bookmarked)
-            });
-          }
-          showToast(`Đã đẩy ${state.debts.length} khoản công nợ lên Supabase!`);
-        } catch (err) {
-          showToast('Lỗi đồng bộ lên Cloud: ' + (err.message || 'Kiểm tra bảng SQL'), 'error');
-        }
+          const {error} = await sbClient.from('ledger_snapshots').upsert({
+            user_id: userId,
+            payload: {debts: state.debts, contacts: state.contacts, shopName: state.shopName},
+            updated_at: new Date().toISOString()
+          }, {onConflict: 'user_id'});
+          if (error) throw error;
+          if (sbUser?.id === userId) showToast('Đã lưu toàn bộ sổ công nợ lên Cloud!');
+        } catch (error) { showToast('Không thể lưu Cloud. Vui lòng thử lại.', 'error'); }
       });
 
       document.getElementById('btnSbPull').addEventListener('click', async () => {
         if (!sbClient || !sbUser) return showToast('Vui lòng đăng nhập Supabase trước.', 'error');
+        if (state.pinEnabled && !state.sessionKey) return;
+        const userId = sbUser.id;
         try {
-          const { data, error } = await sbClient.from('debts').select('*, payments(*)');
+          const {data, error} = await sbClient.from('ledger_snapshots').select('payload, updated_at').eq('user_id', userId).maybeSingle();
           if (error) throw error;
-          if (Array.isArray(data) && data.length > 0) {
-            state.debts = data.map(row => ({
-              id: row.id,
-              type: row.type,
-              category: row.category,
-              partyName: row.party_name,
-              phone: row.phone || '',
-              principal: Number(row.principal) || 0,
-              paidAmount: Number(row.paid_amount) || 0,
-              interestRate: Number(row.interest_rate) || 0,
-              minPayment: Number(row.min_payment) || 0,
-              startDate: row.start_date,
-              dueDate: row.due_date || '',
-              note: row.note || '',
-              bookmarked: Boolean(row.bookmarked),
-              payments: (row.payments || []).map(p => ({
-                id: p.id, date: p.pay_date, amount: Number(p.amount) || 0, method: p.method, note: p.note || ''
-              }))
-            }));
-            saveState();
-            switchTab(state.activeTab);
-            showToast(`Đã tải ${state.debts.length} khoản công nợ từ Supabase!`);
-          } else {
-            showToast('Chưa có dữ liệu công nợ nào trên Cloud.');
-          }
-        } catch (err) {
-          showToast('Lỗi tải dữ liệu từ Cloud: ' + (err.message || ''), 'error');
-        }
+          if (sbUser?.id !== userId) return;
+          if (!data) return showToast('Chưa có dữ liệu công nợ nào trên Cloud.');
+          if (!Array.isArray(data.payload?.debts) || !Array.isArray(data.payload?.contacts)) throw new Error('Invalid ledger snapshot');
+          const ask = window.SoNoI18n.language === 'en' ? 'Replace the ledger on this device with the saved cloud copy?' : 'Thay sổ công nợ trên thiết bị bằng bản đã lưu trên Cloud?';
+          if (state.debts.length && !window.confirm(ask)) return;
+          state.debts = data.payload.debts;
+          state.contacts = data.payload.contacts;
+          state.shopName = data.payload.shopName || '';
+          await saveState();
+          switchTab(state.activeTab);
+          showToast('Đã tải toàn bộ sổ công nợ từ Cloud!');
+        } catch (error) { showToast('Không thể tải Cloud. Vui lòng thử lại.', 'error'); }
       });
 
       loadSbConfig();

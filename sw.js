@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sono365-shell-v1.2-i18n-xlsx';
+const CACHE_NAME = 'sono365-shell-v1.3-supabase-ready';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './i18n.js', './export-xlsx.js'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

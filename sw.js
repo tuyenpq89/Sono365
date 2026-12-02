@@ -1,6 +1,6 @@
-const RELEASE = '1.4.2';
+const RELEASE = '1.4.3';
 const CACHE_NAME = 'sono365-shell-' + RELEASE;
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg?v=' + RELEASE, './i18n.js?v=' + RELEASE, './export-xlsx.js?v=' + RELEASE, './logo.svg?v=' + RELEASE, './icon-192.png', './icon-512.png', './icon-180.png'];
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg?v=' + RELEASE, './i18n.js?v=' + RELEASE, './export-xlsx.js?v=' + RELEASE, './logo.svg?v=' + RELEASE, './logo-en.svg?v=' + RELEASE, './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS.map(path => new Request(new URL(path, self.location.href), {cache:'reload'})))).then(() => self.skipWaiting()));
 });

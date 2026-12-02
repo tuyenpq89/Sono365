@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 512" role="img" aria-label="Debt Book 365"><g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 512" role="img" aria-label="SoNo365 - Debt Book 365"><g>
   <path d="M426 161 A184 184 0 1 1 278 65" fill="none" stroke="#6D28D9" stroke-width="24" stroke-linecap="round"/>
   <path d="M281 36 L325 69 L271 94 Z" fill="#6D28D9"/>
   <text x="332" y="101" font-family="Arial,Helvetica,sans-serif" font-size="52" font-weight="800" fill="#6D28D9">365</text>
@@ -12,4 +12,4 @@
   </g>
   <circle cx="363" cy="363" r="66" fill="#34D399" stroke="#FFFFFF" stroke-width="13"/>
   <path d="M332 363l22 23 41-46" fill="none" stroke="#FFFFFF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-</g><text x="480" y="300" font-family="Inter,Arial,Helvetica,sans-serif" font-size="142" font-weight="800" letter-spacing="-4" fill="#3B0764">Debt Book 365</text></svg>
+</g><text x="490" y="264" font-family="Inter,Arial,Helvetica,sans-serif" font-size="180" font-weight="800" letter-spacing="-6" fill="#3B0764">SoNo365</text><text x="500" y="369" font-family="Inter,Arial,Helvetica,sans-serif" font-size="79" font-weight="500" fill="#3B0764">Debt Book 365</text></svg>

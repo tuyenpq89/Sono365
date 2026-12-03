@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.11.0" />
+  <meta name="sono365-build" content="1.12.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.11.0" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.12.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -60,10 +60,14 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.11.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.12.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex items-center justify-end gap-2 ml-auto">
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" title="Tải dữ liệu Excel">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Tải dữ liệu</span>
+        </button>
         <button id="btnOpenAccount" type="button" class="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 p-1.5 sm:pr-3 text-sm font-semibold text-violet-800 hover:bg-violet-100" aria-haspopup="dialog" title="Thông tin cá nhân">
           <span class="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-violet-600 text-white ring-2 ring-white">
             <img id="accountAvatarImage" alt="Ảnh đại diện" class="hidden h-full w-full object-cover" data-no-translate />
@@ -79,24 +83,15 @@
         </button>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
-      <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-end gap-2">
       <div class="flex items-center gap-2 shrink-0">
         <button id="btnQuickLock" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 transition" title="Khóa màn hình ngay">
           <i data-lucide="lock" class="w-4 h-4"></i>
           <span class="hidden lg:inline">Khóa</span>
         </button>
-        <button id="btnSecurityModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
-          <i data-lucide="shield-check" class="w-4 h-4 text-slate-500"></i>
-          <span id="securityBtnText" class="hidden sm:inline">Mã PIN</span>
-        </button>
-        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition">
-          <i data-lucide="download" class="w-4 h-4"></i>
-          <span class="hidden md:inline">Xuất Excel (.xlsx)</span>
-        </button>
         <button id="btnAddDebt" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition">
           <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>Thêm khoản nợ</span>
+          <span>Thêm Công Nợ</span>
         </button>
       </div>
     </div>
@@ -525,7 +520,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.11.0</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.12.0</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -977,7 +972,14 @@
         <div><label for="personalEmail" class="block text-sm font-medium text-slate-700 mb-1">Email</label><input id="personalEmail" type="email" readonly class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-500" /></div>
         <div><label for="personalPhone" class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại</label><input id="personalPhone" type="tel" autocomplete="tel" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl" /></div>
         <div><label for="personalAddress" class="block text-sm font-medium text-slate-700 mb-1">Địa chỉ chi tiết</label><textarea id="personalAddress" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl"></textarea></div>
-        <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-sm"><div><span class="text-slate-500">Quyền</span><strong id="personalRole" class="block text-slate-800">Người dùng</strong></div><div><span class="text-slate-500">Gói</span><strong id="personalPlan" class="block text-violet-700">Free</strong></div></div>
+        <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-sm">
+          <div><span class="text-slate-500">Loại tài khoản</span><strong id="personalRole" class="block text-slate-800">Người dùng</strong></div>
+          <div><span class="text-slate-500">Gói sử dụng</span><strong id="personalPlan" class="block text-violet-700">Free</strong></div>
+        </div>
+        <button id="btnSecurityModal" type="button" class="w-full inline-flex items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100">
+          <span class="inline-flex items-center gap-2"><i data-lucide="shield-check" class="w-5 h-5"></i>Mã PIN &amp; bảo mật</span>
+          <span id="securityBtnText" class="rounded-full bg-white px-2.5 py-1 text-xs text-amber-700">Mã PIN</span>
+        </button>
         <button id="btnSavePersonalInfo" type="button" class="w-full rounded-xl bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-700">Lưu thông tin</button>
         <button id="btnPersonalSignOut" type="button" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Đăng xuất</button>
         <p id="personalInfoMessage" class="text-sm text-rose-600" role="status"></p>
@@ -987,7 +989,7 @@
 
   <div id="profileModal" class="hidden fixed inset-0 z-[97] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.12.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
       <h2 id="profileModalTitle" class="text-xl font-bold text-slate-900">Hoàn tất thông tin tài khoản</h2>
       <p class="mt-2 text-sm text-slate-600">Cần cung cấp đầy đủ thông tin trước khi tài khoản hoạt động.</p>
       <div class="mt-5 space-y-3">
@@ -1024,7 +1026,7 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.12.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -1039,7 +1041,7 @@
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
       <div class="flex items-center justify-between gap-3 mb-6">
-        <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.12.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate />
         <button type="button" data-language-toggle class="language-flip" aria-label="Đổi sang tiếng Anh" title="Đổi ngôn ngữ" data-no-translate>
           <span class="language-flip-inner">
             <span class="language-flip-face language-flip-front"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg><b>VI</b></span>
@@ -1080,8 +1082,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.11.0"></script>
-  <script src="./export-xlsx.js?v=1.11.0"></script>
+  <script src="./i18n.js?v=1.12.0"></script>
+  <script src="./export-xlsx.js?v=1.12.0"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -2999,7 +3001,6 @@
         const planLabel = plan === 'lifetime' ? 'Trọn đời' : (plan === 'pro' && !planExpired ? 'Pro' : 'Free');
         document.getElementById('accountButtonLabel').textContent = 'Thông tin cá nhân';
         document.getElementById('btnOpenAccount').setAttribute('title', sbUser ? `Thông tin cá nhân: ${accountName}` : 'Thông tin cá nhân');
-        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName} · ${planLabel}` : 'Đang dùng trên thiết bị này';
         updateAccountAvatar();
         document.getElementById('accountNotice').classList.toggle('hidden', ready);
         ['btnSbSignIn', 'btnSbSignUp'].forEach(id => {
@@ -3720,7 +3721,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.11.0') return;
+            if (event.data?.version === '1.12.0') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

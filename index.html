@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.10.0" />
+  <meta name="sono365-build" content="1.11.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.10.0" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.11.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,6 +30,12 @@
     .language-button { display: inline-flex; align-items: center; gap: .3rem; padding: .45rem .55rem; border-radius: .65rem; border: 1px solid #cbd5e1; background: #fff; font-size: 1.35rem; line-height: 1.25; }
     .language-button.language-active { background: #f5f3ff; border-color: #6d28d9; box-shadow: 0 0 0 1px #6d28d9; }
     .language-button:focus-visible { outline: 3px solid #a78bfa; outline-offset: 2px; }
+    .language-flip { width: 64px; height: 42px; perspective: 600px; border-radius: 12px; outline: none; }
+    .language-flip-inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .38s ease; transform-style: preserve-3d; }
+    .language-flip.is-flipped .language-flip-inner { transform: rotateY(180deg); }
+    .language-flip-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px rgb(15 23 42 / .08); backface-visibility: hidden; font-size: 12px; color: #334155; }
+    .language-flip-back { transform: rotateY(180deg); border-color: #7c3aed; }
+    .language-flip:focus-visible { box-shadow: 0 0 0 3px #c4b5fd; }
 
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -54,16 +60,24 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.10.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.11.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
-      <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
-<div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
-<button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
-<button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-1"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-1)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
-</div>
-<button id="btnOpenAccount" type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100" aria-haspopup="dialog">Đăng nhập / Đăng ký</button>
-      </div>
+      <div class="flex items-center justify-end gap-2 ml-auto">
+        <button id="btnOpenAccount" type="button" class="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-violet-50 p-1.5 sm:pr-3 text-sm font-semibold text-violet-800 hover:bg-violet-100" aria-haspopup="dialog" title="Thông tin cá nhân">
+          <span class="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-violet-600 text-white ring-2 ring-white">
+            <img id="accountAvatarImage" alt="Ảnh đại diện" class="hidden h-full w-full object-cover" data-no-translate />
+            <span id="accountAvatarFallback" aria-hidden="true" class="text-lg">👤</span>
+          </span>
+          <span id="accountButtonLabel" class="hidden sm:inline">Thông tin cá nhân</span>
+        </button>
+        <button type="button" data-language-toggle class="language-flip" aria-label="Đổi sang tiếng Anh" title="Đổi ngôn ngữ" data-no-translate>
+          <span class="language-flip-inner">
+            <span class="language-flip-face language-flip-front"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg><b>VI</b></span>
+            <span class="language-flip-face language-flip-back"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg><b>EN</b></span>
+          </span>
+        </button>
+      </div>      </div>
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
       <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
@@ -118,51 +132,44 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <!-- TAB 1: DASHBOARD -->
     <section id="view-dashboard" class="tab-panel space-y-6">
-      <!-- KPI Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng Phải Thu</span>
-            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-            </span>
+      <!-- KPI Grid: one row, three colors -->
+      <div class="grid grid-cols-3 gap-2 sm:gap-4">
+        <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-sm font-bold text-emerald-800">Phải thu</span>
+            <i data-lucide="arrow-down-left" class="hidden sm:block w-5 h-5 text-emerald-600"></i>
           </div>
-          <div id="kpiReceivable" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
-          <p id="kpiReceivableSub" class="mt-1 text-xs text-slate-500">0 khoản đang theo dõi</p>
+          <div id="kpiReceivable" class="mt-2 text-base sm:text-2xl font-bold text-emerald-700 tabular-nums break-words">0 ₫</div>
+          <p id="kpiReceivableSub" class="hidden sm:block mt-1 text-xs text-emerald-700">0 khoản đang theo dõi</p>
         </div>
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 p-3 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-sm font-bold text-rose-800">Phải trả</span>
+            <i data-lucide="arrow-up-right" class="hidden sm:block w-5 h-5 text-rose-600"></i>
+          </div>
+          <div id="kpiPayable" class="mt-2 text-base sm:text-2xl font-bold text-rose-700 tabular-nums break-words">0 ₫</div>
+          <p id="kpiPayableSub" class="hidden sm:block mt-1 text-xs text-rose-700">0 khoản đang trả</p>
+        </div>
+        <div class="rounded-2xl border border-blue-200 bg-blue-50 p-3 sm:p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] sm:text-sm font-bold text-blue-800">Vị thế nợ</span>
+            <i data-lucide="scale" class="hidden sm:block w-5 h-5 text-blue-600"></i>
+          </div>
+          <div id="kpiNet" class="mt-2 text-base sm:text-2xl font-bold text-blue-700 tabular-nums break-words">0 ₫</div>
+          <p id="kpiNetSub" class="hidden sm:block mt-1 text-xs text-blue-700">Phải thu trừ Phải trả</p>
+        </div>
+      </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Tổng Phải Trả</span>
-            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
-              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-            </span>
+      <!-- Customers requiring immediate action -->
+      <div class="bg-white rounded-2xl border border-amber-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Khách hàng cần xử lý ngay</h2>
+            <p class="text-sm text-slate-600">Các khoản phải thu đã quá hạn hoặc sắp đến hạn trong 7 ngày</p>
           </div>
-          <div id="kpiPayable" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
-          <p id="kpiPayableSub" class="mt-1 text-xs text-slate-500">0 khoản đang trả</p>
+          <span id="kpiAlert" class="inline-flex items-center rounded-full bg-amber-100 px-3 py-1 text-sm font-bold text-amber-800">0 khoản</span>
         </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Vị Thế Nợ Ròng</span>
-            <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-              <i data-lucide="scale" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <div id="kpiNet" class="mt-3 text-2xl font-bold text-slate-900 tabular-nums">0 ₫</div>
-          <p id="kpiNetSub" class="mt-1 text-xs text-slate-500">Phải thu trừ Phải trả</p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 uppercase tracking-wider">Cần Xử Lý Ngay</span>
-            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="bell-ring" class="w-4 h-4"></i>
-            </span>
-          </div>
-          <div id="kpiAlert" class="mt-3 text-2xl font-bold text-amber-600 tabular-nums">0 khoản</div>
-          <p id="kpiAlertSub" class="mt-1 text-xs text-slate-500">Quá hạn hoặc đến hạn trong 7 ngày</p>
-        </div>
+        <div id="remindersList" class="divide-y divide-slate-100"></div>
       </div>
 
       <!-- Charts Row -->
@@ -190,16 +197,6 @@
         </div>
       </div>
 
-      <!-- Smart Reminders -->
-      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-semibold text-slate-900">Nhắc nợ thông minh &amp; Hạn thanh toán gần nhất</h2>
-            <p class="text-xs text-slate-500">Tạo mẫu tin nhắn nhắc nợ chuyên nghiệp chỉ với 1 lần chạm hoặc ghi nhận thanh toán ngay</p>
-          </div>
-        </div>
-        <div id="remindersList" class="divide-y divide-slate-100"></div>
-      </div>
     </section>
 
     <!-- TAB 2: LEDGER -->
@@ -528,7 +525,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.10.0</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.11.0</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -956,9 +953,41 @@
 
 
 
+  <div id="personalInfoModal" class="hidden fixed inset-0 z-[94] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="personalInfoTitle">
+    <div class="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 id="personalInfoTitle" class="text-xl font-bold text-slate-900">Thông tin cá nhân</h2>
+        <button id="btnClosePersonalInfo" type="button" aria-label="Đóng" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><i data-lucide="x" class="h-5 w-5"></i></button>
+      </div>
+      <div class="mt-5 flex flex-col items-center">
+        <div class="relative h-28 w-28 overflow-hidden rounded-full bg-violet-100 ring-4 ring-violet-100">
+          <img id="personalAvatarPreview" alt="Ảnh đại diện" class="hidden h-full w-full object-cover" data-no-translate />
+          <span id="personalAvatarFallback" class="flex h-full w-full items-center justify-center text-5xl" aria-hidden="true">👤</span>
+        </div>
+        <div class="mt-3 flex flex-wrap justify-center gap-2">
+          <label class="cursor-pointer rounded-xl bg-violet-600 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-700">
+            Đổi ảnh đại diện
+            <input id="personalAvatarInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="btnRemoveAvatar" type="button" class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50">Xóa ảnh</button>
+        </div>
+      </div>
+      <div class="mt-5 space-y-3">
+        <div><label for="personalFullName" class="block text-sm font-medium text-slate-700 mb-1">Họ và tên</label><input id="personalFullName" type="text" autocomplete="name" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl" /></div>
+        <div><label for="personalEmail" class="block text-sm font-medium text-slate-700 mb-1">Email</label><input id="personalEmail" type="email" readonly class="w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-500" /></div>
+        <div><label for="personalPhone" class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại</label><input id="personalPhone" type="tel" autocomplete="tel" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl" /></div>
+        <div><label for="personalAddress" class="block text-sm font-medium text-slate-700 mb-1">Địa chỉ chi tiết</label><textarea id="personalAddress" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-xl"></textarea></div>
+        <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-sm"><div><span class="text-slate-500">Quyền</span><strong id="personalRole" class="block text-slate-800">Người dùng</strong></div><div><span class="text-slate-500">Gói</span><strong id="personalPlan" class="block text-violet-700">Free</strong></div></div>
+        <button id="btnSavePersonalInfo" type="button" class="w-full rounded-xl bg-violet-600 px-4 py-2.5 font-semibold text-white hover:bg-violet-700">Lưu thông tin</button>
+        <button id="btnPersonalSignOut" type="button" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Đăng xuất</button>
+        <p id="personalInfoMessage" class="text-sm text-rose-600" role="status"></p>
+      </div>
+    </div>
+  </div>
+
   <div id="profileModal" class="hidden fixed inset-0 z-[97] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
       <h2 id="profileModalTitle" class="text-xl font-bold text-slate-900">Hoàn tất thông tin tài khoản</h2>
       <p class="mt-2 text-sm text-slate-600">Cần cung cấp đầy đủ thông tin trước khi tài khoản hoạt động.</p>
       <div class="mt-5 space-y-3">
@@ -995,7 +1024,7 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -1009,10 +1038,15 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
-<button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
-<button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-2)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
-</div></div>
+      <div class="flex items-center justify-between gap-3 mb-6">
+        <img data-brand-logo src="./logo.svg?v=1.11.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate />
+        <button type="button" data-language-toggle class="language-flip" aria-label="Đổi sang tiếng Anh" title="Đổi ngôn ngữ" data-no-translate>
+          <span class="language-flip-inner">
+            <span class="language-flip-face language-flip-front"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg><b>VI</b></span>
+            <span class="language-flip-face language-flip-back"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg><b>EN</b></span>
+          </span>
+        </button>
+      </div>
       <div class="flex items-start justify-between gap-3 mb-3">
         <div><h2 id="accountModalTitle" class="text-xl font-bold text-slate-900">Đăng nhập / Đăng ký</h2>
         <p class="mt-1 text-[13px] sm:text-sm text-slate-600 whitespace-nowrap">Đăng nhập / đăng ký để vào Sổ Nợ 365</p></div>
@@ -1046,8 +1080,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.10.0"></script>
-  <script src="./export-xlsx.js?v=1.10.0"></script>
+  <script src="./i18n.js?v=1.11.0"></script>
+  <script src="./export-xlsx.js?v=1.11.0"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -1169,6 +1203,7 @@
       debts: [],
       contacts: [],
       shopName: 'Tạp hóa Minh Anh',
+      avatarDataUrl: '',
       activeTab: 'dashboard',
       extraMonthly: 5000000,
       snowflake: 0,
@@ -1284,6 +1319,7 @@
             state.debts = parsed.debts;
             state.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : syncContactsFromDebts(parsed.debts);
             if (parsed.shopName) state.shopName = parsed.shopName;
+            state.avatarDataUrl = parsed.avatarDataUrl || '';
             updateSecurityUI();
             return;
           }
@@ -1306,7 +1342,7 @@
 
     async function saveState() {
       try {
-        const payload = { debts: state.debts, contacts: state.contacts, shopName: state.shopName };
+        const payload = { debts: state.debts, contacts: state.contacts, shopName: state.shopName, avatarDataUrl: state.avatarDataUrl || '' };
         if (state.pinEnabled && state.sessionKey && state.sessionSalt) {
           const encryptedObj = await encryptPayload(payload, state.sessionKey, state.sessionSalt);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(encryptedObj));
@@ -1472,14 +1508,14 @@
 
       const netEl = document.getElementById('kpiNet');
       netEl.textContent = (net >= 0 ? '+' : '') + fmtVND(net);
-      netEl.className = `mt-3 text-2xl font-bold tabular-nums ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      netEl.className = `mt-2 text-base sm:text-2xl font-bold tabular-nums break-words ${net >= 0 ? 'text-blue-700' : 'text-rose-700'}`;
       document.getElementById('kpiNetSub').textContent = net >= 0 ? 'Dương dòng tiền công nợ' : 'Âm dòng tiền (ưu tiên trả nợ)';
 
       document.getElementById('kpiAlert').textContent = `${alertCount} khoản`;
 
       // Reminders list
       const urgent = state.debts
-        .filter(d => getRemaining(d) > 0)
+        .filter(d => d.type === 'receivable' && getRemaining(d) > 0 && ['overdue', 'upcoming'].includes(getStatus(d)))
         .sort((a, b) => {
           if (!a.dueDate && !b.dueDate) return 0;
           if (!a.dueDate) return 1;
@@ -2817,6 +2853,9 @@
           const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
           const res = await decryptPayload(raw, pin);
           state.debts = Array.isArray(res.data.debts) ? res.data.debts : [];
+          state.contacts = Array.isArray(res.data.contacts) ? res.data.contacts : syncContactsFromDebts(state.debts);
+          state.shopName = res.data.shopName || '';
+          state.avatarDataUrl = res.data.avatarDataUrl || '';
           state.pinEnabled = true;
           state.sessionKey = res.key;
           state.sessionSalt = res.saltBytes;
@@ -2931,7 +2970,7 @@
         }
         if (accountId !== activeAccountId) {
           activeAccountId = accountId;
-          state.debts = []; state.contacts = []; state.shopName = ''; state.pinEnabled = false; state.sessionKey = null; state.sessionSalt = null;
+          state.debts = []; state.contacts = []; state.shopName = ''; state.avatarDataUrl = ''; state.pinEnabled = false; state.sessionKey = null; state.sessionSalt = null;
           document.getElementById('lockOverlay').classList.add('hidden');
           document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
           STORAGE_KEY = accountId ? 'sono365_v1_user_' + accountId : 'sono365_v1';
@@ -3384,7 +3423,7 @@
         try {
           const {error} = await sbClient.from('ledger_snapshots').upsert({
             user_id: userId,
-            payload: {debts: state.debts, contacts: state.contacts, shopName: state.shopName},
+            payload: {debts: state.debts, contacts: state.contacts, shopName: state.shopName, avatarDataUrl: state.avatarDataUrl || ''},
             updated_at: new Date().toISOString()
           }, {onConflict: 'user_id'});
           if (error) throw error;
@@ -3407,6 +3446,7 @@
           state.debts = data.payload.debts;
           state.contacts = data.payload.contacts;
           state.shopName = data.payload.shopName || '';
+          state.avatarDataUrl = data.payload.avatarDataUrl || '';
           await saveState();
           switchTab(state.activeTab);
           showToast('Đã tải toàn bộ sổ công nợ từ Cloud!');
@@ -3586,7 +3626,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.10.0') return;
+            if (event.data?.version === '1.11.0') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

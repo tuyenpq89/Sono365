@@ -77,7 +77,7 @@
             <span class="language-flip-face language-flip-back"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="3"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg><b>EN</b></span>
           </span>
         </button>
-      </div>      </div>
+      </div>
     </div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex flex-wrap items-center justify-between gap-2">
       <p id="accountSummary" class="text-sm text-slate-600">Đang dùng trên thiết bị này</p>
@@ -2943,6 +2943,21 @@
         return sbProfile;
       }
 
+      function updateAccountAvatar() {
+        const hasAvatar = Boolean(state.avatarDataUrl);
+        const topImage = document.getElementById('accountAvatarImage');
+        const topFallback = document.getElementById('accountAvatarFallback');
+        const modalImage = document.getElementById('personalAvatarPreview');
+        const modalFallback = document.getElementById('personalAvatarFallback');
+        [topImage, modalImage].forEach(image => {
+          if (!image) return;
+          if (hasAvatar) image.src = state.avatarDataUrl;
+          else image.removeAttribute('src');
+          image.classList.toggle('hidden', !hasAvatar);
+        });
+        [topFallback, modalFallback].forEach(fallback => fallback?.classList.toggle('hidden', hasAvatar));
+      }
+
       function updateSbUI() {
         const accountId = sbUser?.id || null;
         const mustChangePassword = Boolean(sbUser?.app_metadata?.must_change_password);
@@ -2982,8 +2997,10 @@
         const planExpiry = sbProfile?.plan_expires_at || sbUser?.app_metadata?.plan_expires_at || '';
         const planExpired = plan === 'pro' && (!planExpiry || new Date(planExpiry).getTime() <= Date.now());
         const planLabel = plan === 'lifetime' ? 'Trọn đời' : (plan === 'pro' && !planExpired ? 'Pro' : 'Free');
-        document.getElementById('btnOpenAccount').textContent = sbUser ? accountName : 'Đăng nhập / Đăng ký';
-        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName}${admin ? ' · Admin' : ''} · ${planLabel}` : 'Đang dùng trên thiết bị này';
+        document.getElementById('accountButtonLabel').textContent = 'Thông tin cá nhân';
+        document.getElementById('btnOpenAccount').setAttribute('title', sbUser ? `Thông tin cá nhân: ${accountName}` : 'Thông tin cá nhân');
+        document.getElementById('accountSummary').textContent = sbUser ? `Tài khoản: ${accountName} · ${planLabel}` : 'Đang dùng trên thiết bị này';
+        updateAccountAvatar();
         document.getElementById('accountNotice').classList.toggle('hidden', ready);
         ['btnSbSignIn', 'btnSbSignUp'].forEach(id => {
           const button = document.getElementById(id);
@@ -3061,22 +3078,43 @@
       });
 
       const accountModal = document.getElementById('accountModal');
+      const personalInfoModal = document.getElementById('personalInfoModal');
       let accountTrigger = null;
       function closeAccount() {
         if (!sbUser) return;
         accountModal.classList.add('hidden');
         if (accountTrigger) accountTrigger.focus();
       }
+      function closePersonalInfo() {
+        personalInfoModal.classList.add('hidden');
+        document.getElementById('personalInfoMessage').textContent = '';
+        if (accountTrigger) accountTrigger.focus();
+      }
+      function openPersonalInfo() {
+        const plan = sbProfile?.plan || sbUser?.app_metadata?.plan || 'free';
+        const planExpiry = sbProfile?.plan_expires_at || sbUser?.app_metadata?.plan_expires_at || '';
+        const planExpired = plan === 'pro' && (!planExpiry || new Date(planExpiry).getTime() <= Date.now());
+        document.getElementById('personalFullName').value = sbProfile?.full_name || sbUser?.user_metadata?.full_name || '';
+        document.getElementById('personalEmail').value = sbUser?.email || '';
+        document.getElementById('personalPhone').value = sbProfile?.phone || sbUser?.user_metadata?.phone || '';
+        document.getElementById('personalAddress').value = sbProfile?.address || sbUser?.user_metadata?.address || '';
+        document.getElementById('personalRole').textContent = sbUser?.app_metadata?.role === 'admin' ? 'Quản trị viên' : 'Người dùng';
+        document.getElementById('personalPlan').textContent = plan === 'lifetime' ? 'Trọn đời' : (plan === 'pro' && !planExpired ? 'Pro' : 'Free');
+        updateAccountAvatar();
+        personalInfoModal.classList.remove('hidden');
+      }
       function openAccount(event) {
-        if (sbUser) { switchTab('settings'); return; }
         accountTrigger = event.currentTarget;
+        if (sbUser) { openPersonalInfo(); return; }
         accountModal.classList.remove('hidden');
         document.getElementById('accountMessage').textContent = '';
         document.getElementById('sbEmailInput').focus();
       }
       ['btnOpenAccount', 'btnSettingsAccount'].forEach(id => document.getElementById(id).addEventListener('click', openAccount));
       ['btnCloseAccount', 'btnAccountLocal'].forEach(id => document.getElementById(id).addEventListener('click', closeAccount));
+      document.getElementById('btnClosePersonalInfo').addEventListener('click', closePersonalInfo);
       accountModal.addEventListener('click', event => { if (event.target === accountModal) closeAccount(); });
+      personalInfoModal.addEventListener('click', event => { if (event.target === personalInfoModal) closePersonalInfo(); });
       accountModal.addEventListener('keydown', event => {
         if (event.key === 'Escape') { event.preventDefault(); closeAccount(); }
         if (event.key === 'Tab') {
@@ -3085,6 +3123,62 @@
           if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
+      });
+      personalInfoModal.addEventListener('keydown', event => {
+        if (event.key === 'Escape') { event.preventDefault(); closePersonalInfo(); }
+      });
+
+      document.getElementById('personalAvatarInput').addEventListener('change', event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) return showToast('Vui lòng chọn một file ảnh.', 'error');
+        const reader = new FileReader();
+        reader.onload = loadEvent => {
+          const image = new Image();
+          image.onload = async () => {
+            const size = 320;
+            const canvas = document.createElement('canvas');
+            canvas.width = size; canvas.height = size;
+            const scale = Math.max(size / image.width, size / image.height);
+            const width = image.width * scale, height = image.height * scale;
+            canvas.getContext('2d').drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+            state.avatarDataUrl = canvas.toDataURL('image/jpeg', .84);
+            updateAccountAvatar();
+            await saveState();
+            showToast('Đã đổi ảnh đại diện.');
+          };
+          image.src = loadEvent.target.result;
+        };
+        reader.readAsDataURL(file);
+        event.target.value = '';
+      });
+      document.getElementById('btnRemoveAvatar').addEventListener('click', async () => {
+        state.avatarDataUrl = '';
+        updateAccountAvatar();
+        await saveState();
+        showToast('Đã xóa ảnh đại diện.');
+      });
+      document.getElementById('btnSavePersonalInfo').addEventListener('click', async () => {
+        const fullName = document.getElementById('personalFullName').value.trim();
+        const phone = document.getElementById('personalPhone').value.trim();
+        const address = document.getElementById('personalAddress').value.trim();
+        const message = document.getElementById('personalInfoMessage');
+        message.textContent = '';
+        if (!fullName || !phone || !address) return message.textContent = 'Vui lòng nhập đầy đủ họ tên, số điện thoại và địa chỉ chi tiết.';
+        try {
+          const result = await callUserAdmin({ action: 'complete_profile', full_name: fullName, phone, address });
+          sbProfile = result.profile || {...sbProfile, full_name: fullName, phone, address};
+          sbProfileLoaded = true;
+          updateSbUI();
+          closePersonalInfo();
+          showToast('Đã cập nhật thông tin cá nhân.');
+        } catch {
+          message.textContent = 'Chưa thể lưu thông tin. Ảnh đại diện trên thiết bị vẫn được giữ nguyên.';
+        }
+      });
+      document.getElementById('btnPersonalSignOut').addEventListener('click', async () => {
+        closePersonalInfo();
+        await signOutCurrentAccount();
       });
 
       const LOGIN_GUARD_KEY = 'sono365_login_guard';
@@ -3530,7 +3624,7 @@
           const fBackup = await gdFindOrCreateFolder('04_Sao_Luu_JSON', userRootId);
 
           // Upload JSON backup
-          const jsonBlob = new Blob([JSON.stringify({ shopName: state.shopName, debts: state.debts, contacts: state.contacts }, null, 2)], { type: 'application/json' });
+          const jsonBlob = new Blob([JSON.stringify({ shopName: state.shopName, avatarDataUrl: state.avatarDataUrl || '', debts: state.debts, contacts: state.contacts }, null, 2)], { type: 'application/json' });
           await gdUploadMultipart(`SoNo365_Backup_${TODAY}.json`, 'application/json', jsonBlob, fBackup);
 
           // Upload the same complete Excel workbook used by the download buttons.

@@ -1,0 +1,23 @@
+{
+  "name": "sono365-backend",
+  "version": "1.0.0",
+  "description": "SoNo365 Backend - Google Drive OAuth Proxy",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "googleapis": "^130.0.0",
+    "@google-cloud/local-auth": "^2.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": "18.x"
+  }
+}

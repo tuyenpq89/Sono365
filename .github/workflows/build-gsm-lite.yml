@@ -30,9 +30,7 @@ jobs:
 
       - name: Build Windows installer
         working-directory: gsm-lite
-        run: npm run build
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run build -- --publish never
 
       - name: Upload installer
         uses: actions/upload-artifact@v4

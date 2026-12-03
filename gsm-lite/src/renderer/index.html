@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GSM Lite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ PORT SECTION (top bar) ══ -->
+<section class="port-section">
+  <div class="port-section-head">
+    <span class="port-section-title">📡 GSM LITE</span>
+    <div id="app-status" class="app-status disconnected">⭕ Chưa kết nối</div>
+    <div class="port-head-right">
+      <span id="drive-status-mini" class="drive-status-mini">☁ Drive</span>
+      <button id="btn-drive-auth-mini" class="btn-mini">🔑</button>
+      <button id="btn-refresh-ports" class="btn-mini" title="Làm mới cổng COM">🔄</button>
+    </div>
+  </div>
+  <div class="port-col-header">
+    <span>Cổng</span><span>Thiết bị</span><span>Sóng</span>
+    <span>Số SIM</span><span>Mạng</span><span>Trạng thái</span><span></span>
+  </div>
+  <div id="port-rows" class="port-rows">
+    <div class="port-empty">Đang quét cổng COM...</div>
+  </div>
+  <div id="driver-hint" class="driver-hint hidden">
+    ⚠ Thiếu driver? Tải:
+    <button class="driver-btn" data-key="ch340">CH340/CH341</button>
+    <button class="driver-btn" data-key="prolific">Prolific PL2303</button>
+    <button class="driver-btn" data-key="huawei">Huawei</button>
+    <button class="driver-btn" data-key="quectel">Quectel</button>
+    <button id="btn-driver-drive" class="btn-ghost btn-sm">📂 Drive</button>
+  </div>
+</section>
+
+<!-- ══ WORKSPACE (3 columns, always visible) ══ -->
+<main class="workspace">
+
+  <!-- LEFT: Call + USSD + GSM Control -->
+  <div class="col col-left">
+
+    <!-- CALL ZONE -->
+    <div class="zone">
+      <div class="zone-title">📞 GỌI ĐIỆN</div>
+      <div class="zone-body">
+        <div class="field-row">
+          <input id="call-number" type="tel" placeholder="Số điện thoại" maxlength="15">
+        </div>
+        <div class="btn-row">
+          <button id="btn-dial"   class="btn-call">📞 Gọi</button>
+          <button id="btn-hangup" class="btn-hangup" disabled>📵 Cúp</button>
+        </div>
+        <div id="call-status-box" class="call-status-box hidden">
+          <div id="call-status-text" class="call-status-text">Đang kết nối...</div>
+          <div id="call-timer" class="call-timer">00:00</div>
+        </div>
+        <div id="call-list" class="call-list-mini"></div>
+      </div>
+    </div>
+
+    <!-- USSD ZONE -->
+    <div class="zone">
+      <div class="zone-title"># USSD</div>
+      <div class="zone-body">
+        <div class="field-row">
+          <input id="ussd-input" type="text" placeholder="*101#" maxlength="40">
+          <button id="btn-send-ussd" class="btn-primary btn-sm">▶ Gửi</button>
+        </div>
+        <div class="quick-ussd">
+          <button class="quick-btn" data-code="*101#">*101#</button>
+          <button class="quick-btn" data-code="*112#">*112#</button>
+          <button class="quick-btn" data-code="*103#">*103#</button>
+          <button class="quick-btn" data-code="*106#">*106#</button>
+        </div>
+        <div id="ussd-output" class="ussd-output">Nhập lệnh USSD và nhấn Gửi...</div>
+        <div id="ussd-history" class="ussd-history"></div>
+      </div>
+    </div>
+
+    <!-- GSM CONTROL ZONE -->
+    <div class="zone">
+      <div class="zone-title">⚙ ĐIỀU KHIỂN GSM</div>
+      <div class="zone-body">
+        <div class="gsm-btn-grid">
+          <button class="gsm-ctrl-btn" data-at="AT+CFUN=1,1">🔄 Reset Modem</button>
+          <button class="gsm-ctrl-btn" data-at="AT^LEDCTRL=0">💡 Tắt đèn</button>
+          <button class="gsm-ctrl-btn" data-at="AT^LEDCTRL=1">💡 Bật đèn</button>
+          <button class="gsm-ctrl-btn" data-at="AT+CFUN=4">✈ Chế độ bay</button>
+          <button class="gsm-ctrl-btn" data-at="AT+CFUN=1">📶 Bình thường</button>
+          <button class="gsm-ctrl-btn" data-at="AT+CREG?">🌐 Kiểm tra mạng</button>
+        </div>
+        <div id="gsm-ctrl-output" class="gsm-ctrl-output">--</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MIDDLE: SMS Compose + AT Terminal -->
+  <div class="col col-mid">
+
+    <!-- SMS COMPOSE ZONE -->
+    <div class="zone zone-sms-compose">
+      <div class="zone-title">💬 GỬI SMS</div>
+      <div class="zone-body">
+        <div class="field-row">
+          <input id="sms-to" type="tel" placeholder="Số điện thoại" maxlength="15">
+          <span id="sms-charcount" class="charcount">70</span>
+        </div>
+        <textarea id="sms-body" placeholder="Nội dung (tối đa 70 ký tự UCS2)..." maxlength="70" rows="3"></textarea>
+        <div class="btn-row">
+          <button id="btn-send-sms" class="btn-primary">📤 Gửi SMS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AT TERMINAL ZONE (flex grow) -->
+    <div class="zone zone-terminal">
+      <div class="zone-title">&gt;_ AT TERMINAL</div>
+      <div class="zone-body terminal-flex">
+        <div class="terminal-presets">
+          <button class="preset-btn" data-cmd="AT">AT</button>
+          <button class="preset-btn" data-cmd="ATI">ATI</button>
+          <button class="preset-btn" data-cmd="AT+CSQ">+CSQ</button>
+          <button class="preset-btn" data-cmd="AT+COPS?">+COPS</button>
+          <button class="preset-btn" data-cmd="AT+CGSN">+CGSN</button>
+          <button class="preset-btn" data-cmd="AT+CNUM">+CNUM</button>
+          <button class="preset-btn" data-cmd="AT+ICCID">+ICCID</button>
+          <button class="preset-btn" data-cmd="AT+CLAC">+CLAC</button>
+          <button class="preset-btn" data-cmd="AT+CREG?">+CREG</button>
+          <button class="preset-btn" data-cmd="AT+CMGL=4">+CMGL</button>
+        </div>
+        <div id="terminal-output" class="terminal-output"></div>
+        <div class="terminal-input-row">
+          <span class="terminal-prompt">&gt;</span>
+          <input id="terminal-input" type="text" placeholder="AT command..." autocomplete="off" spellcheck="false">
+          <button id="btn-send-at" class="btn-primary btn-sm">Gửi</button>
+          <button id="btn-clear-terminal" class="btn-ghost btn-sm">Xóa</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: SMS Inbox (đọc tin nhắn — tab duy nhất) -->
+  <div class="col col-right">
+    <div class="zone zone-inbox">
+      <div class="zone-title">
+        📥 HỘP THƯ ĐẾN
+        <div class="inbox-actions">
+          <button class="filter-btn active" data-filter="all">Tất cả</button>
+          <button class="filter-btn" data-filter="in">Đến</button>
+          <button class="filter-btn" data-filter="out">Đi</button>
+          <button id="btn-refresh-sms" class="btn-mini" title="Tải lại">🔄</button>
+        </div>
+      </div>
+      <div id="sms-list" class="message-list">
+        <div class="empty-hint">Kết nối modem để tải tin nhắn.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Incoming call popup -->
+<div id="ring-popup" class="ring-popup hidden">
+  <div class="ring-icon">📲</div>
+  <div id="ring-number" class="ring-number">0901234567</div>
+  <div class="ring-label">Cuộc gọi đến</div>
+  <div class="ring-actions">
+    <button id="btn-answer" class="btn-answer">✅ Nghe</button>
+    <button id="btn-reject" class="btn-reject">❌ Từ chối</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="tabs/sms.js"></script>
+<script src="tabs/call.js"></script>
+<script src="tabs/ussd.js"></script>
+<script src="tabs/terminal.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "name": "gsm-lite",
+  "version": "1.0.0",
+  "description": "GSM Lite - Ứng dụng quản lý modem GSM",
+  "main": "electron.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "dependencies": {
+    "electron-store": "^8.2.0",
+    "googleapis": "^140.0.1",
+    "iconv-lite": "^0.6.3",
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.gsmtools.gsmlite",
+    "productName": "GSM Lite",
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}

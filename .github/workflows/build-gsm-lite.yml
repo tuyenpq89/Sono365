@@ -1,0 +1,45 @@
+name: Build GSM Lite (.exe)
+
+on:
+  push:
+    branches:
+      - claude/sequential-app-build-model-zwejsy
+      - main
+    paths:
+      - 'gsm-lite/**'
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: gsm-lite/package-lock.json
+
+      - name: Install dependencies
+        working-directory: gsm-lite
+        run: npm install
+
+      - name: Build Windows installer
+        working-directory: gsm-lite
+        run: npm run build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: GSM-Lite-Windows-Setup
+          path: |
+            gsm-lite/dist/*.exe
+            gsm-lite/dist/*.exe.blockmap
+          if-no-files-found: error
+          retention-days: 30

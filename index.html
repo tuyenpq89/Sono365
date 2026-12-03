@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.9.0" />
+  <meta name="sono365-build" content="1.10.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.9.0" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.10.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -54,7 +54,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3 min-w-0">
-        <img data-brand-logo src="./logo.svg?v=1.9.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.10.0" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-40 sm:w-56 h-auto" data-no-translate />
       </div>
 
       <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
@@ -231,6 +231,10 @@
             <button id="btnOpenImportContacts" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition">
               <i data-lucide="contact" class="w-4 h-4"></i>
               <span>Nhập danh bạ</span>
+            </button>
+            <button id="btnUndoContactImport" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-amber-800 bg-amber-50 border border-amber-300 rounded-xl hover:bg-amber-100 transition" title="Chỉ xóa dữ liệu vừa thêm ở lần nhập gần nhất">
+              <i data-lucide="undo-2" class="w-4 h-4"></i>
+              <span>Hoàn tác nhập vừa rồi</span>
             </button>
           </div>
         </div>
@@ -524,7 +528,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
-      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.9.0</span>
+      <span id="webAppVersion" class="text-xs text-slate-500">SoNo365 WebApp v1.10.0</span>
       <button id="btnInstallApp" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-violet-600 text-white hover:bg-violet-700 transition">
         <i data-lucide="download" class="w-4 h-4"></i>
         <span>Cài lên màn hình chính</span>
@@ -869,6 +873,14 @@
 
       <div id="contactImportNotice" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-2.5 shrink-0"></div>
 
+      <div id="importSelectionTools" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2 shrink-0">
+        <span id="importSelectedCount" class="text-xs font-semibold text-blue-800">0/0 đã chọn</span>
+        <div class="flex items-center gap-1.5">
+          <button id="btnSelectAllImport" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 bg-white border border-blue-200 hover:bg-blue-100">Chọn tất cả</button>
+          <button id="btnDeselectAllImport" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100">Bỏ chọn tất cả</button>
+        </div>
+      </div>
+
       <div class="flex-1 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 min-h-[160px]" id="importedPreviewList">
         <div class="p-6 text-center text-xs text-slate-500">Chưa có liên hệ nào được chọn. Hãy mở danh bạ hoặc tải file <code>.vcf</code> (xuất từ iPhone/Android/Google Contacts).</div>
       </div>
@@ -946,7 +958,7 @@
 
   <div id="profileModal" class="hidden fixed inset-0 z-[97] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.9.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
       <h2 id="profileModalTitle" class="text-xl font-bold text-slate-900">Hoàn tất thông tin tài khoản</h2>
       <p class="mt-2 text-sm text-slate-600">Cần cung cấp đầy đủ thông tin trước khi tài khoản hoạt động.</p>
       <div class="mt-5 space-y-3">
@@ -983,7 +995,7 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.9.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -997,7 +1009,7 @@
 
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.9.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6"><img data-brand-logo src="./logo.svg?v=1.10.0" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate /><div class="flex items-center gap-1" role="group" aria-label="Language" data-no-translate>
 <button type="button" data-language="vi" lang="vi" aria-label="Tiếng Việt" title="Tiếng Việt" aria-pressed="true" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" width="30" height="20" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg> <span class="text-xs">VI</span></button>
 <button type="button" data-language="en" lang="en" aria-label="English" title="English" aria-pressed="false" class="language-button"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 30" width="30" height="20" aria-hidden="true" focusable="false"><defs><clipPath id="sono-uk-flag-2"><path d="M30 15h30v15zv15H0zH0V0zV0h30z"/></clipPath></defs><rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#FFF" stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#C8102E" stroke-width="4" clip-path="url(#sono-uk-flag-2)"/><path d="M30 0v30M0 15h60" stroke="#FFF" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#C8102E" stroke-width="6"/></svg> <span class="text-xs">EN</span></button>
 </div></div>
@@ -1034,8 +1046,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.9.0"></script>
-  <script src="./export-xlsx.js?v=1.9.0"></script>
+  <script src="./i18n.js?v=1.10.0"></script>
+  <script src="./export-xlsx.js?v=1.10.0"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -1167,6 +1179,7 @@
     };
     let activeActionDebtId = null;
     let parsedContactsBuffer = [];
+    let lastContactImport = { contactIds: [], debtIds: [] };
 
     let chartCashflow = null;
     let chartStatus = null;
@@ -2342,15 +2355,23 @@
         showToast('Đã xóa tài khoản công nợ.');
       });
 
+      function updateImportSelectionSummary() {
+        const selected = parsedContactsBuffer.filter(c => c.selected).length;
+        document.getElementById('importSelectedCount').textContent = `${selected}/${parsedContactsBuffer.length} đã chọn`;
+        document.getElementById('btnConfirmImportContacts').disabled = selected === 0;
+      }
+
       function renderImportedContactsPreview() {
         const wrap = document.getElementById('importedPreviewList');
-        const btnSave = document.getElementById('btnConfirmImportContacts');
+        const tools = document.getElementById('importSelectionTools');
         if (parsedContactsBuffer.length === 0) {
+          tools.classList.add('hidden');
           wrap.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">Chưa có liên hệ nào được chọn. Hãy mở danh bạ hoặc tải file <code>.vcf</code> (xuất từ iPhone/Android/Google Contacts).</div>';
-          btnSave.disabled = true;
+          updateImportSelectionSummary();
           return;
         }
-        btnSave.disabled = false;
+        tools.classList.remove('hidden');
+        updateImportSelectionSummary();
         wrap.innerHTML = parsedContactsBuffer.map((c, idx) => `
           <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 hover:bg-slate-50 cursor-pointer">
             <div class="flex items-center gap-3 min-w-0">
@@ -2445,22 +2466,38 @@
         const idx = e.target.dataset.importIdx;
         if (idx !== undefined && parsedContactsBuffer[Number(idx)]) {
           parsedContactsBuffer[Number(idx)].selected = e.target.checked;
+          updateImportSelectionSummary();
         }
       });
 
-      document.getElementById('btnConfirmImportContacts').addEventListener('click', () => {
+      document.getElementById('btnSelectAllImport').addEventListener('click', () => {
+        parsedContactsBuffer.forEach(contact => { contact.selected = true; });
+        renderImportedContactsPreview();
+      });
+
+      document.getElementById('btnDeselectAllImport').addEventListener('click', () => {
+        parsedContactsBuffer.forEach(contact => { contact.selected = false; });
+        renderImportedContactsPreview();
+      });
+
+      document.getElementById('btnConfirmImportContacts').addEventListener('click', async () => {
         const chosen = parsedContactsBuffer.filter(c => c.selected);
         if (chosen.length === 0) return;
         const defType = document.getElementById('importDefaultType').value;
         const cat = defType === 'receivable' ? 'Khách hàng' : 'Nhà cung cấp';
-        let added = 0;
+        const batchStamp = Date.now();
+        const contactIds = [];
+        const debtIds = [];
         chosen.forEach((c, i) => {
           if (!state.contacts.some(x => x.name === c.name && x.phone === c.phone)) {
-            state.contacts.unshift({ id: 'c_' + Date.now() + '_' + i, name: c.name, phone: c.phone, category: cat });
+            const contactId = 'c_import_' + batchStamp + '_' + i;
+            state.contacts.unshift({ id: contactId, name: c.name, phone: c.phone, category: cat });
+            contactIds.push(contactId);
           }
           if (!state.debts.some(d => d.partyName === c.name && d.phone === c.phone)) {
+            const debtId = 'd_import_' + batchStamp + '_' + i;
             state.debts.unshift({
-              id: 'd_' + Date.now() + '_' + i,
+              id: debtId,
               type: defType,
               category: cat,
               partyName: c.name,
@@ -2475,13 +2512,30 @@
               proofImage: '',
               payments: []
             });
-            added++;
+            debtIds.push(debtId);
           }
         });
-        saveState();
+        lastContactImport = { contactIds, debtIds };
+        document.getElementById('btnUndoContactImport').classList.toggle('hidden', contactIds.length === 0 && debtIds.length === 0);
+        await saveState();
         closeModal('modalImportContacts');
         switchTab('ledger');
-        showToast(`Đã lưu ${chosen.length} liên hệ (${added} khách mới vào sổ công nợ)!`);
+        showToast(`Đã thêm ${contactIds.length} liên hệ mới và ${debtIds.length} khoản công nợ. Có thể bấm “Hoàn tác nhập vừa rồi” nếu cần.`);
+      });
+
+      document.getElementById('btnUndoContactImport').addEventListener('click', async () => {
+        const contactIds = new Set(lastContactImport.contactIds);
+        const debtIds = new Set(lastContactImport.debtIds);
+        if (contactIds.size === 0 && debtIds.size === 0) return;
+        state.contacts = state.contacts.filter(contact => !contactIds.has(contact.id));
+        state.debts = state.debts.filter(debt => !debtIds.has(debt.id));
+        const removedContacts = contactIds.size;
+        const removedDebts = debtIds.size;
+        lastContactImport = { contactIds: [], debtIds: [] };
+        document.getElementById('btnUndoContactImport').classList.add('hidden');
+        await saveState();
+        switchTab('ledger');
+        showToast(`Đã hoàn tác: xóa ${removedContacts} liên hệ và ${removedDebts} khoản công nợ vừa nhập.`);
       });
 
       document.getElementById('fProofInput').addEventListener('change', e => {
@@ -3532,7 +3586,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.9.0') return;
+            if (event.data?.version === '1.10.0') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';

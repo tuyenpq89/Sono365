@@ -70,7 +70,7 @@
     }
     document.documentElement.lang = language;
     document.querySelectorAll('[data-brand-logo]').forEach(image => {
-      const src = language === 'en' ? './logo-en.svg?v=1.12.4' : './logo.svg?v=1.12.4';
+      const src = language === 'en' ? './logo-en.svg?v=1.12.5' : './logo.svg?v=1.12.5';
       if (image.getAttribute('src') !== src) image.setAttribute('src', src);
       image.setAttribute('alt', language === 'en' ? 'SoNo365 - Debt Book 365' : 'SoNo365 - Sổ Nợ 365');
     });

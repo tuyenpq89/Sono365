@@ -2,14 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="sono365-build" content="1.12.8" />
+  <meta name="sono365-build" content="1.12.9" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#6d28d9" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="SoNo365 - Sổ Nợ 365" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.12.8" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg?v=1.12.9" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <title>SoNo365 - Sổ Nợ 365</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -61,7 +61,7 @@
   <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
     <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 min-h-16 py-2 flex items-center justify-between gap-2">
       <div class="flex items-center min-w-0 flex-1">
-        <img data-brand-logo src="./logo.svg?v=1.12.8" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-32 sm:w-44 lg:w-56 max-w-full h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.12.9" width="245" height="84" alt="SoNo365 - Sổ Nợ 365" class="w-32 sm:w-44 lg:w-56 max-w-full h-auto" data-no-translate />
       </div>
 
       <div class="flex shrink-0 items-center justify-end gap-1 sm:gap-2 ml-2">
@@ -515,7 +515,7 @@
 
   <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-7">
     <div class="flex items-center justify-center px-4 py-3">
-      <span id="webAppVersion" class="text-xs text-slate-400">SoNo365 WebApp v1.12.8 <span class="mx-1">·</span> Design by Tuyen.pham</span>
+      <span id="webAppVersion" class="text-xs text-slate-400">SoNo365 WebApp v1.12.9 <span class="mx-1">·</span> Design by Tuyen.pham</span>
     </div>
   </footer>
 
@@ -529,7 +529,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form id="formAddDebt" class="space-y-3.5">
+      <form id="formAddDebt" class="space-y-3.5" novalidate>
         <input id="fEditId" type="hidden" />
         <div id="quickContactWrap" class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <div class="relative">
@@ -577,7 +577,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Số tiền gốc (₫) *</label>
-            <input id="fPrincipal" type="number" min="1000" required placeholder="15000000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+            <input id="fPrincipal" type="text" inputmode="numeric" autocomplete="off" required placeholder="VD: 1.500.000" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Lãi suất (%/năm)</label>
@@ -585,7 +585,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-700 mb-1">Trả tối thiểu/tháng (tùy chọn)</label>
-            <input id="fMinPay" type="number" min="0" step="100000" placeholder="Có thể bỏ trống" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
+            <input id="fMinPay" type="text" inputmode="numeric" autocomplete="off" placeholder="Có thể bỏ trống" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl tabular-nums" />
           </div>
         </div>
 
@@ -988,7 +988,7 @@
 
   <div id="profileModal" class="hidden fixed inset-0 z-[97] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.12.8" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.12.9" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-5" data-no-translate />
       <h2 id="profileModalTitle" class="text-xl font-bold text-slate-900">Hoàn tất thông tin tài khoản</h2>
       <p class="mt-2 text-sm text-slate-600">Cần cung cấp đầy đủ thông tin trước khi tài khoản hoạt động.</p>
       <div class="mt-5 space-y-3">
@@ -1025,7 +1025,7 @@
 
   <div id="passwordChangeModal" class="hidden fixed inset-0 z-[95] bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="passwordChangeTitle">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-      <img data-brand-logo src="./logo.svg?v=1.12.8" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
+      <img data-brand-logo src="./logo.svg?v=1.12.9" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto mb-6" data-no-translate />
       <h2 id="passwordChangeTitle" class="text-xl font-bold text-slate-900">Đổi mật khẩu bắt buộc</h2>
       <p class="mt-2 text-sm text-slate-600">Tài khoản đang dùng mật khẩu tạm. Hãy đổi sang mật khẩu mạnh trước khi vào ứng dụng.</p>
       <div class="mt-5 space-y-3">
@@ -1040,7 +1040,7 @@
   <div id="accountModal" class="fixed inset-0 z-50 bg-slate-100 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
       <div class="flex items-center justify-between gap-3 mb-6">
-        <img data-brand-logo src="./logo.svg?v=1.12.8" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate />
+        <img data-brand-logo src="./logo.svg?v=1.12.9" width="240" height="82" alt="SoNo365 - Sổ Nợ 365" class="w-44 sm:w-52 h-auto" data-no-translate />
         <button type="button" data-language-toggle class="language-flip" aria-label="Đổi sang tiếng Anh" title="Đổi ngôn ngữ" data-no-translate>
           <span class="language-flip-inner">
             <span class="language-flip-face language-flip-front"><svg xmlns="http://www.w3.org/2000/svg" class="language-flag" viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#DA251D"/><polygon points="30,7 33.1,16.5 43.1,16.5 35,22.4 38.1,31.9 30,26 21.9,31.9 25,22.4 16.9,16.5 26.9,16.5" fill="#FF0"/></svg></span>
@@ -1081,8 +1081,8 @@
     </div>
   </div>
 
-  <script src="./i18n.js?v=1.12.8"></script>
-  <script src="./export-xlsx.js?v=1.12.8"></script>
+  <script src="./i18n.js?v=1.12.9"></script>
+  <script src="./export-xlsx.js?v=1.12.9"></script>
   <script>
     // Cấu hình dành cho chủ sở hữu ứng dụng trước khi phát hành online:
     const APP_CONFIG = {
@@ -1360,7 +1360,7 @@
     }
 
     async function syncLedgerToCloudQuietly() {
-      if (!sbClient || !sbUser || (state.pinEnabled && !state.sessionKey)) return true;
+      if (!sbClient || !sbUser || (state.pinEnabled && !state.sessionKey)) return false;
       try {
         const { error } = await sbClient.from('ledger_snapshots').upsert({
           user_id: sbUser.id,
@@ -1373,6 +1373,17 @@
         console.error('SoNo365 cloud sync failed', error);
         return false;
       }
+    }
+
+    function parseMoneyInput(value) {
+      const digits = String(value ?? '').replace(/[^0-9]/g, '');
+      return digits ? Number(digits) : 0;
+    }
+
+    function parseDecimalInput(value) {
+      const normalized = String(value ?? '').trim().replace(',', '.').replace(/[^0-9.-]/g, '');
+      const number = Number(normalized);
+      return Number.isFinite(number) ? number : 0;
     }
 
     function fmtVND(num) {
@@ -2645,20 +2656,22 @@
         e.preventDefault();
         const form = e.currentTarget;
         const submitButton = e.submitter || form.querySelector('button[type="submit"]');
-        if (!form.checkValidity()) {
-          form.reportValidity();
-          return;
-        }
-
         const editId = document.getElementById('fEditId').value;
         if (!editId && !enforceFreeDebtLimit()) return;
 
         const partyName = document.getElementById('fParty').value.trim();
         const phone = document.getElementById('fPhone').value.trim();
         const category = document.getElementById('fCategory').value;
-        const principal = Number(document.getElementById('fPrincipal').value);
-        if (!partyName || !Number.isFinite(principal) || principal < 1000) {
-          showToast('Vui lòng nhập tên đối tác và số tiền từ 1.000 ₫.', 'error');
+        const principalInput = document.getElementById('fPrincipal');
+        const principal = parseMoneyInput(principalInput.value);
+        if (!partyName) {
+          showToast('Vui lòng nhập tên đối tác / khoản vay.', 'error');
+          document.getElementById('fParty').focus();
+          return;
+        }
+        if (!Number.isFinite(principal) || principal < 1000) {
+          showToast('Vui lòng nhập số tiền từ 1.000 ₫. Có thể nhập 1500000 hoặc 1.500.000.', 'error');
+          principalInput.focus();
           return;
         }
 
@@ -2684,8 +2697,8 @@
               partyName,
               phone,
               principal,
-              interestRate: Number(document.getElementById('fInterest').value) || 0,
-              minPayment: Number(document.getElementById('fMinPay').value) || 0,
+              interestRate: parseDecimalInput(document.getElementById('fInterest').value),
+              minPayment: parseMoneyInput(document.getElementById('fMinPay').value),
               startDate: document.getElementById('fStartDate').value || TODAY,
               dueDate: document.getElementById('fDueDate').value || '',
               note: document.getElementById('fNote').value.trim(),
@@ -2700,8 +2713,8 @@
               phone,
               principal,
               paidAmount: 0,
-              interestRate: Number(document.getElementById('fInterest').value) || 0,
-              minPayment: Number(document.getElementById('fMinPay').value) || 0,
+              interestRate: parseDecimalInput(document.getElementById('fInterest').value),
+              minPayment: parseMoneyInput(document.getElementById('fMinPay').value),
               startDate: document.getElementById('fStartDate').value || TODAY,
               dueDate: document.getElementById('fDueDate').value || '',
               note: document.getElementById('fNote').value.trim(),
@@ -2710,11 +2723,14 @@
             });
           }
 
-          const savedLocally = await saveState();
-          if (!savedLocally) {
+          const [savedLocally, cloudSaved] = await Promise.all([
+            saveState(),
+            syncLedgerToCloudQuietly()
+          ]);
+          if (!savedLocally && !cloudSaved) {
             state.debts = previousDebts;
             state.contacts = previousContacts;
-            showToast('Không thể lưu dữ liệu. Hãy xóa bớt ảnh đính kèm hoặc giải phóng bộ nhớ trình duyệt rồi thử lại.', 'error');
+            showToast('Không thể lưu trên thiết bị hoặc Cloud. Vui lòng kiểm tra mạng và dung lượng rồi thử lại.', 'error');
             return;
           }
 
@@ -2722,9 +2738,13 @@
           form.reset();
           pendingDebtProof = '';
           switchTab(state.activeTab);
-          showToast(editId ? 'Đã cập nhật khoản công nợ!' : 'Đã lưu khoản công nợ mới!');
-          const cloudSaved = await syncLedgerToCloudQuietly();
-          if (!cloudSaved) showToast('Đã lưu trên thiết bị; Cloud chưa đồng bộ được.', 'error');
+          if (savedLocally && cloudSaved) {
+            showToast(editId ? 'Đã cập nhật và đồng bộ khoản công nợ!' : 'Đã lưu và đồng bộ khoản công nợ mới!');
+          } else if (cloudSaved) {
+            showToast('Đã lưu khoản công nợ lên Cloud. Bộ nhớ thiết bị đang đầy.', 'error');
+          } else {
+            showToast('Đã lưu trên thiết bị; Cloud sẽ đồng bộ lại sau.', 'error');
+          }
         } catch (error) {
           state.debts = previousDebts;
           state.contacts = previousContacts;
@@ -3792,7 +3812,7 @@
           const channel = new MessageChannel();
           channel.port1.onmessage = event => {
             channel.port1.close();
-            if (event.data?.version === '1.12.8') return;
+            if (event.data?.version === '1.12.9') return;
             // Ask before refreshing so an open form is not discarded.
             const notice = document.createElement('button');
             notice.type = 'button';
